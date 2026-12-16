@@ -50,3 +50,22 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Weakness policy (all milestones and future projects)
+
+- A design weakness found before any validation or test result has been seen
+  (from training data, the incident schedule, or hand-computed tests) gets an
+  improvement plan: the fix, an acceptance rule written down before measuring,
+  the date and the reason. The rule must test gain as well as harm and include
+  a control without incidents, all fixed before measuring. It goes to Known
+  limits only if it cannot be fixed or the measurement gives a negative result
+  (which is then reported).
+- A weakness found after validation or test results have been seen: keep the
+  old results, record the weakness, fix it in a labelled v2, and check the v2
+  on data never used in any reported result (new seeds; the repeat seeds 43-46
+  no longer qualify once v1 has been run on them). Never re-report a changed
+  method as the original.
+- Every stage passes a gate before the next stage touches scoring data:
+  hand-computed tests, leakage checks, training-only and schedule-only
+  diagnostics, and a table of known weaknesses with their status
+  (fixed / negative result / v2).
