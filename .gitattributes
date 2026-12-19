@@ -1,3 +1,6 @@
 # Checksums and the profile hash are taken over raw file bytes (docs/specs/m2.md).
 *.sql  text eol=lf
 *.yaml text eol=lf
+# The frozen config is compared byte for byte with its tagged version (docs/specs/m3.md, row 26).
+docs/results/*.json text eol=lf
+docs/results/*.csv text eol=lf

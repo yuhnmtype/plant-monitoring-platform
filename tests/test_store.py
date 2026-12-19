@@ -4,8 +4,17 @@ import psycopg
 import pytest
 
 from plantmon.core.migrate import migrate
-from plantmon.core.store import count_rows, read_series, replace_run
-from plantmon.sim.schedule import generate_schedule
+from plantmon.core.store import (
+    count_rows,
+    find_run,
+    read_incidents,
+    read_nominal_ranges,
+    read_readings,
+    read_series,
+    read_split_bounds,
+    replace_run,
+)
+from plantmon.sim.schedule import Incident, generate_schedule
 from plantmon.sim.signals import context_states, simulate, split_bounds, timestamps
 
 RUN_TABLES = (
@@ -187,3 +196,46 @@ def test_database_refuses_data_not_marked_simulated(conn):
             "INSERT INTO runs (profile_id, name, simulated, seed, profile_sha256, interval_minutes)"
             " VALUES ('p', 'not simulated', false, 0, 'x', 60)"
         )
+
+
+def test_find_run_uses_the_whole_run_identity(conn, profile):
+    _, clean = _store(conn, profile, sha="hash-clean")
+    _, injected = _store(conn, profile, sha="hash-injected")
+    assert find_run(conn, "test_neutral", 42, "hash-clean") == clean
+    assert find_run(conn, "test_neutral", 42, "hash-injected") == injected
+    for identity in [("other", 42, "hash-clean"), ("test_neutral", 43, "hash-clean"),
+                     ("test_neutral", 42, "hash-x")]:
+        with pytest.raises(ValueError, match="no stored run"):
+            find_run(conn, *identity)
+
+
+@pytest.mark.parametrize("splits", [["train"], ["train", "validation"], ["test"]])
+def test_the_split_readers_return_the_requested_splits_only(conn, profile, splits):
+    times, run_id = _store(conn, profile)
+    _store(conn, profile, seed=43)  # another run must not leak in
+    bounds = {name: b for name, b in split_bounds(profile).items() if name in splits}
+    assert read_split_bounds(conn, run_id, splits) == bounds
+
+    reported = simulate(profile, 42).reported
+    series = read_readings(conn, run_id, splits)
+    assert set(series) == {(split, s) for split in splits for s in ("s1", "s2")}
+    for (split, sensor_id), (stored_times, values) in series.items():
+        low, high = bounds[split]
+        rows = [k for k, ts in enumerate(times) if low <= ts < high]
+        assert stored_times == [times[k] for k in rows]
+        assert values == reported[sensor_id][rows].tolist()
+
+    incidents = [i for i in generate_schedule(profile, 42) if i.split in splits]
+    assert [Incident(*row) for row in read_incidents(conn, run_id, splits)] == incidents
+
+
+def test_an_unknown_split_is_refused(conn, profile):
+    _, run_id = _store(conn, profile)
+    with pytest.raises(ValueError, match="holdout"):
+        read_split_bounds(conn, run_id, ["train", "holdout"])
+
+
+def test_nominal_ranges_come_from_the_stored_sensors(conn, profile):
+    profile["sensors"][1]["nominal_range"] = [5, 15]
+    _, run_id = _store(conn, profile)
+    assert read_nominal_ranges(conn, run_id) == {"s1": (0, 100), "s2": (5, 15)}

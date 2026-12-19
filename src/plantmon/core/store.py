@@ -1,5 +1,6 @@
 """Write a simulated run to PostgreSQL and read series back."""
 
+from collections.abc import Sequence
 from datetime import datetime
 
 import numpy as np
@@ -111,3 +112,62 @@ def read_series(
         (run_id, sensor_id, until),
     ).fetchall()
     return [r[0] for r in rows], [r[1] for r in rows]
+
+
+def find_run(conn: psycopg.Connection, profile_id: str, seed: int, profile_sha256: str) -> int:
+    """Return the run_id of one run identity, which is unique in the runs table."""
+    row = conn.execute(
+        "SELECT run_id FROM runs WHERE profile_id = %s AND seed = %s AND profile_sha256 = %s",
+        (profile_id, seed, profile_sha256),
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"no stored run for {profile_id}, seed {seed}, hash {profile_sha256}")
+    return row[0]
+
+
+def read_split_bounds(
+    conn: psycopg.Connection, run_id: int, splits: Sequence[str]
+) -> dict[str, tuple[datetime, datetime]]:
+    """Return the half-open (start, end) of the requested splits only."""
+    rows = conn.execute(
+        "SELECT split, start_ts, end_ts FROM run_splits WHERE run_id = %s AND split = ANY(%s)",
+        (run_id, list(splits)),
+    ).fetchall()
+    missing = set(splits) - {r[0] for r in rows}
+    if missing:
+        raise ValueError(f"run {run_id} has no split {sorted(missing)}")
+    return {split: (start, end) for split, start, end in rows}
+
+
+def read_readings(
+    conn: psycopg.Connection, run_id: int, splits: Sequence[str]
+) -> dict[tuple[str, str], tuple[list[datetime], list[float]]]:
+    """Return (times, values) per (split, sensor id). Rows of other splits stay in the database."""
+    series: dict[tuple[str, str], tuple[list[datetime], list[float]]] = {}
+    for split, sensor_id, ts, value in conn.execute(
+        "SELECT sp.split, x.sensor_id, x.ts, x.value FROM readings x"
+        " JOIN run_splits sp"
+        " ON sp.run_id = x.run_id AND x.ts >= sp.start_ts AND x.ts < sp.end_ts"
+        " WHERE x.run_id = %s AND sp.split = ANY(%s) ORDER BY sp.split, x.sensor_id, x.ts",
+        (run_id, list(splits)),
+    ):
+        times, values = series.setdefault((split, sensor_id), ([], []))
+        times.append(ts)
+        values.append(value)
+    return series
+
+
+def read_nominal_ranges(conn: psycopg.Connection, run_id: int) -> dict[str, tuple[float, float]]:
+    rows = conn.execute(
+        "SELECT id, nominal_low, nominal_high FROM sensors WHERE run_id = %s", (run_id,)
+    ).fetchall()
+    return {sensor_id: (low, high) for sensor_id, low, high in rows}
+
+
+def read_incidents(conn: psycopg.Connection, run_id: int, splits: Sequence[str]) -> list[tuple]:
+    """Return (class_id, type, split, start, end) per incident. For the evaluation code only."""
+    return conn.execute(
+        "SELECT class_id, incident_type, split, start_ts, end_ts FROM incident_labels"
+        " WHERE run_id = %s AND split = ANY(%s) ORDER BY start_ts",
+        (run_id, list(splits)),
+    ).fetchall()

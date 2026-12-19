@@ -86,6 +86,8 @@ The full spec is `docs/specs/m2.md`. If Part A is not done by 21 Nov, that is a 
 
 M3 is split (decided 2026-11-20). M3a (28-29 Nov, before the exam period) is injection only. M3b (after the exams, in the 16-18 Dec slot) is the evaluation code, the detectors, the validation sweep and one frozen test run. This is a slip against the old plan "M3 = 28-29 Nov", not a gain: the optional time before M4 is used by M3b. M4 keeps 19-20 Dec and 26-27 Dec.
 
+M3b slices 3b and 3c slipped into 19-20 Dec (M4's first weekend). M4 keeps 26-27 Dec; what is cut from M4 is decided at the start of M4 (Huy, 2026-12-19).
+
 Carried over from M1:
 - Inject the 7 incident classes into the signals, as the first must item of M3a (moved from M1; anything already injected as an M1 if-time item is not repeated).
 

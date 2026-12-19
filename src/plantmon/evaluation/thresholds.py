@@ -1,11 +1,12 @@
 """Threshold selection on validation scores (evaluation criteria v1, section 4).
 
-The interpretations are recorded in docs/specs/m3.md, row 11.
+The interpretations are recorded in docs/specs/m3.md, rows 11 and 22.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import takewhile
 
 import numpy as np
 
@@ -69,15 +70,24 @@ def sweep_thresholds(
     return points
 
 
-def select_threshold(points: Sequence[OperatingPoint], budget: float) -> Selection:
+def select_threshold(
+    points: Sequence[OperatingPoint], budget: float, first_crossing: bool = True
+) -> Selection:
     """Highest recall within the budget; ties go to the larger threshold.
+
+    Going down from the largest threshold, the search stops at the first point over the budget.
+    Further down, alerts merge into a few long alarms: false alarms fall again and recall reaches
+    1.0 whatever the detector does. first_crossing=False gives the rule without that stop, which
+    is only reported for comparison (docs/deviations.md).
 
     If no point meets the budget: lowest false alarms, then highest recall, then larger threshold.
     A sweep never gets there, because its largest threshold raises no alert at all.
     """
     if not points:
         raise ValueError("no operating points to select from")
-    feasible = [p for p in points if p.false_alarms_per_day <= budget]
+    ordered = sorted(points, key=lambda p: -p.threshold)
+    keep = takewhile if first_crossing else filter
+    feasible = list(keep(lambda p: p.false_alarms_per_day <= budget, ordered))
     if feasible:
         return Selection(max(feasible, key=lambda p: (p.recall, p.threshold)), True)
     best = max(points, key=lambda p: (-p.false_alarms_per_day, p.recall, p.threshold))

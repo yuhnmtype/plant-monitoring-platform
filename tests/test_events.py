@@ -8,7 +8,13 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from plantmon.evaluation.events import Alarm, evaluate_events, merge_alerts, overlaps
+from plantmon.evaluation.events import (
+    Alarm,
+    evaluate_events,
+    merge_alerts,
+    multi_match_count,
+    overlaps,
+)
 from plantmon.sim.schedule import Incident
 
 STEP = timedelta(minutes=15)
@@ -169,3 +175,21 @@ def test_e3_one_detection_gives_equal_median_and_p90():
 def test_e4_invalid_input_is_refused(case, incidents, classes, duration):
     with pytest.raises(ValueError):
         evaluate_events(TIMES, flags([]), incidents, classes, STEP, duration)
+
+
+# --- alarms that match more than one incident -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("case", "alarms", "expected"),
+    [
+        ("no alarm", [], 0),
+        ("one alarm per incident", [(40, 50), (100, 101)], 0),
+        ("one alarm over both", [(50, 101)], 1),
+        ("ends exactly at the second start", [(50, 100)], 0),
+        ("over both, inside the second, on neither", [(41, 101), (105, 106), (150, 151)], 1),
+    ],
+)
+def test_multi_match_count(case, alarms, expected):
+    incidents = [incident("c1", 40, 64), incident("c2", 100, 108)]
+    assert multi_match_count([Alarm(t(a), t(b)) for a, b in alarms], incidents) == expected, case

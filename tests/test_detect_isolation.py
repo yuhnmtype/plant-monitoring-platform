@@ -87,3 +87,13 @@ def test_the_check_walks_subfolders_and_refuses_an_empty_package(tmp_path):
     (tmp_path / "inner").mkdir()
     (tmp_path / "inner" / "bad.py").write_text("import psycopg\n", encoding="utf-8")
     assert len(check_package(tmp_path)) == 1
+
+
+def test_only_the_evaluation_package_reads_the_labels():
+    root = Path("src/plantmon")
+    readers = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*.py")
+        if "read_incidents" in path.read_text(encoding="utf-8")
+    }
+    assert readers == {"core/store.py", "evaluation/validation.py"}

@@ -64,6 +64,11 @@ def overlaps(alarm: Alarm, incident: Incident) -> bool:
     return alarm.start < incident.end and incident.start < alarm.end
 
 
+def multi_match_count(alarms: Sequence[Alarm], incidents: Sequence[Incident]) -> int:
+    """Count alarms that match more than one incident, which criteria section 1 rules out."""
+    return sum(sum(overlaps(a, i) for i in incidents) > 1 for a in alarms)
+
+
 def evaluate_events(
     times: Sequence[datetime],
     alerts: Sequence[bool],

@@ -102,3 +102,34 @@ def test_no_incidents_or_no_points_are_refused():
         sweep_thresholds(TIMES, scores({}), [], ["c1"], STEP, timedelta(days=1))
     with pytest.raises(ValueError):
         select_threshold([], 1.0)
+
+
+# --- stop at the first budget crossing (docs/specs/m3.md, row 22) ---------------------------
+
+
+def test_the_lowest_threshold_is_one_alarm_over_everything_and_is_not_selected():
+    # Distinct scores: only incident A stands out. The background alternates between a low and a
+    # high level every 4 samples, so the thresholds in between give many separate alarms.
+    values = [math.nan] * 4 + [(1.0 if (k // 4) % 2 else 2.0) + k / 1000 for k in range(4, 96)]
+    values[21] = 9.0
+    points = sweep(values)
+    assert (points[-1].n_detected, points[-1].n_false_alarms) == (2, 0)  # the degenerate point
+    old = select_threshold(points, 1.0, first_crossing=False).point
+    new = select_threshold(points, 1.0).point
+    assert old.n_detected == 2 and old.threshold < 2.0
+    assert (new.n_detected, new.n_false_alarms) == (1, 0)
+
+
+def test_selection_stops_at_the_first_point_over_the_budget():
+    # False alarms per day 0, 1, 3, 1, 0 while recall keeps rising.
+    points = [
+        OperatingPoint(5.0, 0.0, 0.0, 0, 0),
+        OperatingPoint(4.0, 0.25, 1.0, 1, 1),
+        OperatingPoint(3.0, 0.5, 3.0, 2, 3),
+        OperatingPoint(2.0, 0.75, 1.0, 3, 1),
+        OperatingPoint(1.0, 1.0, 0.0, 4, 0),
+    ]
+    for given in (points, points[::-1]):  # the order of the points must not matter
+        assert select_threshold(given, 1.0) == Selection(points[1], True)
+        assert select_threshold(given, 0.5) == Selection(points[0], True)
+        assert select_threshold(given, 1.0, first_crossing=False) == Selection(points[4], True)

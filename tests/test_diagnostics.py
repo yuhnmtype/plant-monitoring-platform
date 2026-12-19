@@ -8,11 +8,14 @@ import pytest
 from plantmon.evaluation.diagnostics import (
     ChartCheck,
     check_scores,
+    crossing_conditions,
     flatness_conditions,
+    grid_points,
     risky_pairs,
     training_check,
     training_incidents,
 )
+from plantmon.evaluation.thresholds import OperatingPoint
 from plantmon.sim.schedule import Incident
 from plantmon.sim.signals import split_bounds
 
@@ -101,3 +104,36 @@ def test_training_incidents_follow_the_schedule_rules_inside_the_training_split(
     assert all(low + 24 * HOUR <= i.start and i.end <= high - 24 * HOUR for i in incidents)
     assert all(b.start - a.end >= 12 * HOUR for a, b in zip(incidents, incidents[1:]))
     assert incidents == training_incidents(profile, 42)
+
+
+def test_grid_points_on_hand_written_scores():
+    # Hourly rows 0..24, row 0 undefined, then scores 1..24. Incidents a = row 5, b = rows 20-21.
+    # A grid of 3 quantiles is 24, 12.5 and 1: no alert, rows 13-24 and rows 2-24.
+    times = [T0 + k * HOUR for k in range(25)]
+    scores = np.array([np.nan, *range(1, 25)])
+    day = 24 * HOUR
+    incidents = [incident("a", 5, 6), incident("b", 20, 22)]
+    assert grid_points(times, scores, incidents, HOUR, day, size=3) == [
+        (OperatingPoint(24.0, 0.0, 0.0, 0, 0), 0),
+        (OperatingPoint(12.5, 0.5, 0.0, 1, 0), 0),
+        (OperatingPoint(1.0, 1.0, 0.0, 2, 0), 1),
+    ]
+    assert grid_points(times, scores, [], HOUR, day, size=3) == [
+        (OperatingPoint(24.0, 0.0, 0.0, 0, 0), 0),
+        (OperatingPoint(12.5, 0.0, 1.0, 0, 1), 0),
+        (OperatingPoint(1.0, 0.0, 1.0, 0, 1), 0),
+    ]
+
+
+def test_crossing_conditions():
+    # threshold, recall, false alarms per day, detected, false alarms; then multi-match alarms.
+    top = (OperatingPoint(5.0, 0.1, 0.5, 1, 1), 0)
+    over = (OperatingPoint(4.0, 0.2, 3.0, 2, 6), 0)
+    merged = (OperatingPoint(1.0, 1.0, 0.0, 10, 0), 1)
+
+    def dip(detected):
+        return (OperatingPoint(3.0, detected / 10, 0.9, detected, 2), 0)
+
+    assert crossing_conditions([top, over, dip(2), merged], 1.0)[:2] == (True, True)
+    assert crossing_conditions([top, over, dip(3), merged], 1.0)[:2] == (True, False)
+    assert crossing_conditions([(top[0], 1), over, dip(2)], 1.0)[:2] == (False, True)
