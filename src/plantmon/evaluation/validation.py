@@ -38,7 +38,6 @@ from plantmon.evaluation.thresholds import OperatingPoint, select_threshold, swe
 from plantmon.sim.schedule import Incident
 from plantmon.sim.signals import split_bounds
 
-SPLITS = ("train", "validation")
 PRIMARY_BUDGET = 1.0  # B, P3
 # variant -> (flatness chart, window candidates in hours). Only B1 counts for "beats".
 VARIANTS = {"B1": (True, (2, 8)), "S1": (False, (2, 8)), "S2": (True, (24, 48))}
@@ -55,7 +54,7 @@ class RunData:
     classes: list[str]
     train_times: list[datetime]
     train_values: np.ndarray  # (n_times, n_sensors), sensors in profile order
-    times: list[datetime]  # validation, like everything below
+    times: list[datetime]  # the scored split, like everything below
     values: np.ndarray
     ranges: np.ndarray  # (n_sensors, 2)
     incidents: list[Incident]
@@ -72,9 +71,17 @@ class Sweep:
 
 
 def load_checked_run(
-    conn: psycopg.Connection, profile: dict, profile_sha256: str, seed: int
+    conn: psycopg.Connection,
+    profile: dict,
+    profile_sha256: str,
+    seed: int,
+    scored: str = "validation",
 ) -> RunData:
-    """Read one run and refuse it unless it is complete. Each error names the failed check."""
+    """Read the training split and the scored split of one run; nothing else is requested.
+
+    The run is refused unless both are complete. Each error names the failed check.
+    """
+    splits = ("train", scored)
     if "context" in profile:
         # shortcut: no operating states, add them when a profile with states is evaluated
         raise ValueError("a profile with operating states is not supported here")
@@ -83,15 +90,15 @@ def load_checked_run(
     def refuse(check: str, detail: object) -> ValueError:
         return ValueError(f"run {run_id}, seed {seed}: {check}: {detail}")
 
-    bounds = read_split_bounds(conn, run_id, SPLITS)
+    bounds = read_split_bounds(conn, run_id, splits)
     expected = split_bounds(profile)
-    if bounds != {split: expected[split] for split in SPLITS}:
+    if bounds != {split: expected[split] for split in splits}:
         raise refuse("split bounds", bounds)
 
     sensor_ids = [s["id"] for s in profile["sensors"]]
     ranges = read_nominal_ranges(conn, run_id)
-    series = read_readings(conn, run_id, SPLITS)
-    wanted = {(split, sensor_id) for split in SPLITS for sensor_id in sensor_ids}
+    series = read_readings(conn, run_id, splits)
+    wanted = {(split, sensor_id) for split in splits for sensor_id in sensor_ids}
     if set(ranges) != set(sensor_ids) or set(series) != wanted:
         raise refuse("sensors", sorted(wanted ^ set(series)) or sorted(ranges))
 
@@ -106,16 +113,16 @@ def load_checked_run(
         if not np.isfinite(values).all():
             raise refuse("finite values", f"{split}, {sensor_id}")
 
-    incidents = [Incident(*row) for row in read_incidents(conn, run_id, SPLITS)]
+    incidents = [Incident(*row) for row in read_incidents(conn, run_id, splits)]
     per_class = profile["incident_schedule"]["min_per_class"]
     counts = Counter((i.split, i.class_id) for i in incidents)
-    if counts != {("validation", c["id"]): per_class for c in profile["incident_classes"]}:
+    if counts != {(scored, c["id"]): per_class for c in profile["incident_classes"]}:
         raise refuse("incident counts", dict(counts))
 
     def matrix(split: str) -> np.ndarray:
         return np.column_stack([series[split, sensor_id][1] for sensor_id in sensor_ids])
 
-    low, high = bounds["validation"]
+    low, high = bounds[scored]
     return RunData(
         seed=seed,
         run_id=run_id,
@@ -123,20 +130,25 @@ def load_checked_run(
         classes=[c["id"] for c in profile["incident_classes"]],
         train_times=grids["train"],
         train_values=matrix("train"),
-        times=grids["validation"],
-        values=matrix("validation"),
+        times=grids[scored],
+        values=matrix(scored),
         ranges=np.array([ranges[sensor_id] for sensor_id in sensor_ids]),
         incidents=incidents,
         duration=high - low,
     )
 
 
-def sweep_window(run: RunData, hours: int, flatness: bool) -> Sweep:
-    """Fit B1 on the training rows, score the validation rows and sweep every threshold."""
-    started = time.perf_counter()
+def score_window(run: RunData, hours: int, flatness: bool) -> np.ndarray:
+    """Fit B1 on the training rows and score the rows of the scored split."""
     window = window_samples(hours, run.interval)
     chart = fit_control_chart(run.train_times, run.train_values, window, run.interval, flatness)
-    scores = score_control_chart(chart, run.times, run.values, ["validation"] * len(run.times))
+    return score_control_chart(chart, run.times, run.values, ["scored"] * len(run.times))
+
+
+def sweep_window(run: RunData, hours: int, flatness: bool) -> Sweep:
+    """Score one window and evaluate every threshold."""
+    started = time.perf_counter()
+    scores = score_window(run, hours, flatness)
     points = sweep_thresholds(
         run.times, scores, run.incidents, run.classes, run.interval, run.duration
     )

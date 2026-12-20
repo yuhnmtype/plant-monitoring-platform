@@ -3,20 +3,14 @@
 Database tests run in a throwaway schema and are skipped, visibly, when the database is down.
 """
 
-import contextlib
 import csv
-import hashlib
 import json
 from dataclasses import replace
 
 import pytest
 
 import plantmon.evaluation.validation as validation
-from plantmon.core.migrate import migrate
-from plantmon.core.store import replace_run
 from plantmon.evaluation.thresholds import OperatingPoint
-from plantmon.sim.schedule import generate_schedule
-from plantmon.sim.signals import simulate, split_bounds, timestamps
 
 SEED = 42
 
@@ -46,27 +40,6 @@ def test_select_for_variant(case, by_window, expected):
 def test_a_window_without_a_point_within_the_budget_is_refused():
     with pytest.raises(ValueError, match="W = 2 h"):
         validation.select_for_variant({2: [point(9.0, 0.5, 5.0)]}, 1.0)
-
-
-@pytest.fixture
-def stored(db, profile, tmp_path, monkeypatch):
-    """One stored run that the runner accepts. Returns (connection, run id, profile, hash)."""
-    profile["sampling"]["interval_minutes"] = 30  # 2 h must hold at least 3 samples
-    profile["incident_schedule"]["boundary_margin_hours"] = 48
-    del profile["context"]
-    del profile["sensors"][0]["signal"]["state_offset"]
-    path = tmp_path / "profile.yaml"
-    path.write_text("stands in for the profile file\n", encoding="utf-8")
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    migrate(db)
-    run_id = replace_run(
-        db, profile, sha, SEED, timestamps(profile), simulate(profile, SEED).reported, None,
-        generate_schedule(profile, SEED), split_bounds(profile),
-    )
-    monkeypatch.setattr(validation, "connect", lambda: contextlib.nullcontext(db))
-    monkeypatch.setattr(validation, "load_profile", lambda _: profile)
-    monkeypatch.setattr(validation, "SEEDS", (SEED,))
-    return db, run_id, profile, sha
 
 
 def run_main(monkeypatch, tmp_path, name):

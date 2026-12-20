@@ -1,9 +1,17 @@
+import contextlib
+import hashlib
 from datetime import date
 
 import psycopg
 import pytest
 
-from plantmon.core.store import connect
+import plantmon.evaluation.validation as validation
+from plantmon.core.migrate import migrate
+from plantmon.core.store import connect, replace_run
+from plantmon.sim.schedule import generate_schedule
+from plantmon.sim.signals import simulate, split_bounds, timestamps
+
+SEED = 42
 
 
 @pytest.fixture
@@ -73,3 +81,24 @@ def profile() -> dict:
             {"id": "c2", "type": "attack", "duration_hours": [2, 4]},
         ],
     }
+
+
+@pytest.fixture
+def stored(db, profile, tmp_path, monkeypatch):
+    """One stored run that the runner accepts. Returns (connection, run id, profile, hash)."""
+    profile["sampling"]["interval_minutes"] = 30  # 2 h must hold at least 3 samples
+    profile["incident_schedule"]["boundary_margin_hours"] = 48
+    del profile["context"]
+    del profile["sensors"][0]["signal"]["state_offset"]
+    path = tmp_path / "profile.yaml"
+    path.write_text("stands in for the profile file\n", encoding="utf-8")
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    migrate(db)
+    run_id = replace_run(
+        db, profile, sha, SEED, timestamps(profile), simulate(profile, SEED).reported, None,
+        generate_schedule(profile, SEED), split_bounds(profile),
+    )
+    monkeypatch.setattr(validation, "connect", lambda: contextlib.nullcontext(db))
+    monkeypatch.setattr(validation, "load_profile", lambda _: profile)
+    monkeypatch.setattr(validation, "SEEDS", (SEED,))
+    return db, run_id, profile, sha
