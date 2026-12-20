@@ -1,0 +1,986 @@
+{
+  "simulated": true,
+  "profile_id": "water_treatment",
+  "profile_sha256": "309e427900a8f41d4f7b3d5189dccf38a2e134cfb5f430210c2104853bf67a89",
+  "numpy": "2.5.4",
+  "base_commit": "9d40a7162840dad7ba2e2e2fb672c1840984d53f",
+  "working_tree_dirty": false,
+  "selection_rule": "first_budget_crossing",
+  "configs": [
+    {
+      "seed": 42,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_false_alarms": 0,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.280702184347568,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 30,
+        "n_false_alarms": 22,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.886062179878886,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 39,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.4117975907391633,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 81,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.143490671961074,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 120,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.280702184347568,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 30,
+        "n_false_alarms": 21,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.6820617167523446,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 42,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.564393637231942,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 52,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 2.0,
+      "threshold": 1.7791803590486115,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 163,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 5.018115076216657,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 3,
+        "n_multi_match": 9
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 1.5587544963629505,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 15,
+        "n_multi_match": 5
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 1.5587544963629505,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 15,
+        "n_multi_match": 5
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 2.0,
+      "threshold": 1.7623894586911368,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 68,
+        "n_multi_match": 6
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 43,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_false_alarms": 0,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 43,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 8,
+      "budget": 0.25,
+      "threshold": 3.558370423337309,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 18,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.8382297852729375,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 33,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.8382297852729375,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 33,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 43,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.8382297852729375,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 33,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.017026070476101,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 21,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.8380045939537597,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 28,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.8380045939537597,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 28,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 43,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.8380045939537597,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 28,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 3.320812791053392,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 6,
+        "n_multi_match": 11
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 2.5005744058096804,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 21,
+        "n_multi_match": 11
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 43,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 2.5005744058096804,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 21,
+        "n_multi_match": 11
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 43,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 2.0,
+      "threshold": 2.5005744058096804,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 21,
+        "n_multi_match": 11
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_false_alarms": 0,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 44,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.227998994965755,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 30,
+        "n_false_alarms": 17,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 4.227998994965755,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 30,
+        "n_false_alarms": 17,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.4009980985568977,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 79,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 44,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.3256397807631846,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 93,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 0.25,
+      "threshold": 3.2919239342034623,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 29,
+        "n_false_alarms": 15,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 0.5,
+      "threshold": 2.801445949841629,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 37,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.2812510388120746,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 71,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 44,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 2.0,
+      "threshold": 1.8517861699089635,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 175,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 2.692584262977509,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 28,
+        "n_false_alarms": 22,
+        "n_multi_match": 8
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 1.6652357472191626,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 25,
+        "n_multi_match": 9
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 44,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 1.6652357472191626,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 25,
+        "n_multi_match": 9
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 44,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 2.0,
+      "threshold": 1.9290261633915642,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 83,
+        "n_multi_match": 5
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_false_alarms": 0,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 45,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.792813742335246,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 12,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 4.792813742335246,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 12,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.725111631199632,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 66,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 45,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.3895887615088554,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 113,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.7868237914065475,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 31,
+        "n_false_alarms": 13,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.8555335839981586,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 45,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.725111631199632,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 57,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 45,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.3587440589437034,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 103,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 2.656153573310031,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 8,
+        "n_multi_match": 8
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 2.2236373564265706,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_false_alarms": 30,
+        "n_multi_match": 8
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 45,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 1.0,
+      "threshold": 2.0566639749098834,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 79,
+        "n_multi_match": 1
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 45,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 2.0,
+      "threshold": 2.0566639749098834,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 79,
+        "n_multi_match": 1
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_false_alarms": 0,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 46,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 8,
+      "budget": 0.25,
+      "threshold": 4.073657704216261,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 1,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 8,
+      "budget": 0.5,
+      "threshold": 4.073657704216261,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 1,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 8,
+      "budget": 1.0,
+      "threshold": 4.073657704216261,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 1,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 46,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.0274951429559978,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 161,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 0.25,
+      "threshold": 4.073657704216261,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 1,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 0.5,
+      "threshold": 4.073657704216261,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 1,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.3900279957619883,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_false_alarms": 75,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 46,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 2.0,
+      "threshold": 1.70702672587428,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 156,
+        "n_multi_match": 0
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 3.200038753340863,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_false_alarms": 13,
+        "n_multi_match": 9
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 2.1680478593309633,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 31,
+        "n_multi_match": 10
+      },
+      "evaluate_on_test": false
+    },
+    {
+      "seed": 46,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 2.1680478593309633,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 31,
+        "n_multi_match": 10
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "seed": 46,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 2.0,
+      "threshold": 2.1680478593309633,
+      "validation": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_false_alarms": 31,
+        "n_multi_match": 10
+      },
+      "evaluate_on_test": false
+    }
+  ]
+}
