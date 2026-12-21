@@ -1,0 +1,1918 @@
+{
+  "simulated": true,
+  "profile_id": "water_treatment",
+  "profile_sha256": "309e427900a8f41d4f7b3d5189dccf38a2e134cfb5f430210c2104853bf67a89",
+  "numpy": "2.5.4",
+  "base_commit": "3e975d5bcb2f39cc497f26a135e12bcf87c34d6e",
+  "tag": "m3-thresholds-frozen",
+  "tag_commit": "81969a321de1cfea86d1f884a20fa0db5735b167",
+  "run_ids": {
+    "42": 12,
+    "43": 13,
+    "44": 14,
+    "45": 15,
+    "46": 16
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261214
+  },
+  "entries": [
+    {
+      "seed": 42,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_undetected": 35,
+        "recall": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            0,
+            5
+          ],
+          "stuck_sensor": [
+            0,
+            5
+          ],
+          "weak_pump": [
+            0,
+            5
+          ],
+          "valve_fault": [
+            0,
+            5
+          ],
+          "manipulated_readings": [
+            0,
+            5
+          ],
+          "manipulated_commands": [
+            0,
+            5
+          ],
+          "replayed_data": [
+            0,
+            5
+          ]
+        },
+        "median_delay_minutes": null,
+        "p90_delay_minutes": null,
+        "n_alarms": 0,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "event_precision": null,
+        "point": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 752,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "quiet_alert_share": 0.0,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.280702184347568,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_undetected": 3,
+        "recall": {
+          "estimate": 0.9142857142857143,
+          "low": 0.8,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            3,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 7.5,
+        "p90_delay_minutes": 118.5,
+        "n_alarms": 48,
+        "n_false_alarms": 13,
+        "false_alarms_per_day": 0.14285714285714285,
+        "event_precision": 0.7291666666666666,
+        "point": {
+          "tp": 564,
+          "fp": 231,
+          "fn": 188,
+          "precision": 0.7094339622641509,
+          "recall": 0.75,
+          "f1": 0.729153199741435
+        },
+        "quiet_alert_share": 0.028932865731462927,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.886062179878886,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            3,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 180.0,
+        "n_alarms": 67,
+        "n_false_alarms": 30,
+        "false_alarms_per_day": 0.32967032967032966,
+        "event_precision": 0.5522388059701493,
+        "point": {
+          "tp": 586,
+          "fp": 277,
+          "fn": 166,
+          "precision": 0.6790266512166859,
+          "recall": 0.7792553191489362,
+          "f1": 0.7256965944272445
+        },
+        "quiet_alert_share": 0.03469438877755511,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.4117975907391633,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 192.0,
+        "n_alarms": 119,
+        "n_false_alarms": 84,
+        "false_alarms_per_day": 0.9230769230769231,
+        "event_precision": 0.29411764705882354,
+        "point": {
+          "tp": 618,
+          "fp": 416,
+          "fn": 134,
+          "precision": 0.597678916827853,
+          "recall": 0.8218085106382979,
+          "f1": 0.6920492721164614
+        },
+        "quiet_alert_share": 0.052104208416833664,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 2.0,
+      "threshold": 3.143490671961074,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 141.0,
+        "n_alarms": 170,
+        "n_false_alarms": 134,
+        "false_alarms_per_day": 1.4725274725274726,
+        "event_precision": 0.21176470588235294,
+        "point": {
+          "tp": 640,
+          "fp": 581,
+          "fn": 112,
+          "precision": 0.5241605241605242,
+          "recall": 0.851063829787234,
+          "f1": 0.6487582361885453
+        },
+        "quiet_alert_share": 0.07277054108216433,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.25,
+      "threshold": 4.280702184347568,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_undetected": 3,
+        "recall": {
+          "estimate": 0.9142857142857143,
+          "low": 0.8,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            3,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 15.0,
+        "p90_delay_minutes": 118.5,
+        "n_alarms": 46,
+        "n_false_alarms": 11,
+        "false_alarms_per_day": 0.12087912087912088,
+        "event_precision": 0.7608695652173914,
+        "point": {
+          "tp": 563,
+          "fp": 227,
+          "fn": 189,
+          "precision": 0.7126582278481013,
+          "recall": 0.7486702127659575,
+          "f1": 0.7302204928664072
+        },
+        "quiet_alert_share": 0.02843186372745491,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 0.5,
+      "threshold": 3.6820617167523446,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 7.5,
+        "p90_delay_minutes": 205.5,
+        "n_alarms": 76,
+        "n_false_alarms": 39,
+        "false_alarms_per_day": 0.42857142857142855,
+        "event_precision": 0.4868421052631579,
+        "point": {
+          "tp": 600,
+          "fp": 289,
+          "fn": 152,
+          "precision": 0.6749156355455568,
+          "recall": 0.7978723404255319,
+          "f1": 0.7312614259597806
+        },
+        "quiet_alert_share": 0.03619739478957916,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.564393637231942,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 192.0,
+        "n_alarms": 86,
+        "n_false_alarms": 49,
+        "false_alarms_per_day": 0.5384615384615384,
+        "event_precision": 0.43023255813953487,
+        "point": {
+          "tp": 606,
+          "fp": 314,
+          "fn": 146,
+          "precision": 0.658695652173913,
+          "recall": 0.8058510638297872,
+          "f1": 0.7248803827751196
+        },
+        "quiet_alert_share": 0.039328657314629256,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 8,
+      "budget": 2.0,
+      "threshold": 1.7791803590486115,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 78.0,
+        "n_alarms": 204,
+        "n_false_alarms": 168,
+        "false_alarms_per_day": 1.8461538461538463,
+        "event_precision": 0.17647058823529413,
+        "point": {
+          "tp": 672,
+          "fp": 4515,
+          "fn": 80,
+          "precision": 0.12955465587044535,
+          "recall": 0.8936170212765957,
+          "f1": 0.2263007240276141
+        },
+        "quiet_alert_share": 0.565506012024048,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.25,
+      "threshold": 5.018115076216657,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            4,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 267.0,
+        "n_alarms": 20,
+        "n_false_alarms": 1,
+        "false_alarms_per_day": 0.01098901098901099,
+        "event_precision": 0.95,
+        "point": {
+          "tp": 523,
+          "fp": 4395,
+          "fn": 229,
+          "precision": 0.10634404229361528,
+          "recall": 0.6954787234042553,
+          "f1": 0.18447971781305114
+        },
+        "quiet_alert_share": 0.5504759519038076,
+        "n_multi_match": 9
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 0.5,
+      "threshold": 1.5587544963629505,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 0.0,
+        "n_alarms": 32,
+        "n_false_alarms": 21,
+        "false_alarms_per_day": 0.23076923076923078,
+        "event_precision": 0.34375,
+        "point": {
+          "tp": 752,
+          "fp": 7358,
+          "fn": 0,
+          "precision": 0.09272503082614057,
+          "recall": 1.0,
+          "f1": 0.16971338298352517
+        },
+        "quiet_alert_share": 0.9215931863727455,
+        "n_multi_match": 7
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 1.5587544963629505,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 0.0,
+        "n_alarms": 32,
+        "n_false_alarms": 21,
+        "false_alarms_per_day": 0.23076923076923078,
+        "event_precision": 0.34375,
+        "point": {
+          "tp": 752,
+          "fp": 7358,
+          "fn": 0,
+          "precision": 0.09272503082614057,
+          "recall": 1.0,
+          "f1": 0.16971338298352517
+        },
+        "quiet_alert_share": 0.9215931863727455,
+        "n_multi_match": 7
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 2.0,
+      "threshold": 1.7623894586911368,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 117.0,
+        "n_alarms": 117,
+        "n_false_alarms": 86,
+        "false_alarms_per_day": 0.945054945054945,
+        "event_precision": 0.26495726495726496,
+        "point": {
+          "tp": 659,
+          "fp": 6265,
+          "fn": 93,
+          "precision": 0.09517619872905834,
+          "recall": 0.8763297872340425,
+          "f1": 0.17170401250651382
+        },
+        "quiet_alert_share": 0.7846943887775552,
+        "n_multi_match": 4
+      }
+    },
+    {
+      "seed": 43,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_undetected": 35,
+        "recall": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            0,
+            5
+          ],
+          "stuck_sensor": [
+            0,
+            5
+          ],
+          "weak_pump": [
+            0,
+            5
+          ],
+          "valve_fault": [
+            0,
+            5
+          ],
+          "manipulated_readings": [
+            0,
+            5
+          ],
+          "manipulated_commands": [
+            0,
+            5
+          ],
+          "replayed_data": [
+            0,
+            5
+          ]
+        },
+        "median_delay_minutes": null,
+        "p90_delay_minutes": null,
+        "n_alarms": 0,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "event_precision": null,
+        "point": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 682,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "quiet_alert_share": 0.0,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 43,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.8382297852729375,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 165.0,
+        "n_alarms": 79,
+        "n_false_alarms": 46,
+        "false_alarms_per_day": 0.5054945054945055,
+        "event_precision": 0.4177215189873418,
+        "point": {
+          "tp": 531,
+          "fp": 310,
+          "fn": 151,
+          "precision": 0.6313912009512486,
+          "recall": 0.7785923753665689,
+          "f1": 0.6973079448456992
+        },
+        "quiet_alert_share": 0.03849019120933698,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 43,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.8380045939537597,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 165.0,
+        "n_alarms": 69,
+        "n_false_alarms": 36,
+        "false_alarms_per_day": 0.3956043956043956,
+        "event_precision": 0.4782608695652174,
+        "point": {
+          "tp": 529,
+          "fp": 276,
+          "fn": 153,
+          "precision": 0.6571428571428571,
+          "recall": 0.7756598240469208,
+          "f1": 0.7114996637525218
+        },
+        "quiet_alert_share": 0.0342686863670226,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 43,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 2.5005744058096804,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 183.0,
+        "n_alarms": 45,
+        "n_false_alarms": 25,
+        "false_alarms_per_day": 0.27472527472527475,
+        "event_precision": 0.4444444444444444,
+        "point": {
+          "tp": 544,
+          "fp": 5782,
+          "fn": 138,
+          "precision": 0.08599430920012646,
+          "recall": 0.7976539589442815,
+          "f1": 0.1552511415525114
+        },
+        "quiet_alert_share": 0.717904147007698,
+        "n_multi_match": 9
+      }
+    },
+    {
+      "seed": 44,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_undetected": 35,
+        "recall": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            0,
+            5
+          ],
+          "stuck_sensor": [
+            0,
+            5
+          ],
+          "weak_pump": [
+            0,
+            5
+          ],
+          "valve_fault": [
+            0,
+            5
+          ],
+          "manipulated_readings": [
+            0,
+            5
+          ],
+          "manipulated_commands": [
+            0,
+            5
+          ],
+          "replayed_data": [
+            0,
+            5
+          ]
+        },
+        "median_delay_minutes": null,
+        "p90_delay_minutes": null,
+        "n_alarms": 0,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "event_precision": null,
+        "point": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 776,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "quiet_alert_share": 0.0,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 44,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.4009980985568977,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 105.0,
+        "n_alarms": 124,
+        "n_false_alarms": 86,
+        "false_alarms_per_day": 0.945054945054945,
+        "event_precision": 0.3064516129032258,
+        "point": {
+          "tp": 651,
+          "fp": 467,
+          "fn": 125,
+          "precision": 0.5822898032200358,
+          "recall": 0.8389175257731959,
+          "f1": 0.6874340021119324
+        },
+        "quiet_alert_share": 0.058668341708542716,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 44,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.2812510388120746,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 159.0,
+        "n_alarms": 116,
+        "n_false_alarms": 79,
+        "false_alarms_per_day": 0.8681318681318682,
+        "event_precision": 0.31896551724137934,
+        "point": {
+          "tp": 656,
+          "fp": 425,
+          "fn": 120,
+          "precision": 0.606845513413506,
+          "recall": 0.845360824742268,
+          "f1": 0.7065158858373721
+        },
+        "quiet_alert_share": 0.05339195979899498,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 44,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 1.6652357472191626,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 9.0,
+        "n_alarms": 36,
+        "n_false_alarms": 25,
+        "false_alarms_per_day": 0.27472527472527475,
+        "event_precision": 0.3055555555555556,
+        "point": {
+          "tp": 763,
+          "fp": 7029,
+          "fn": 13,
+          "precision": 0.09792094455852156,
+          "recall": 0.9832474226804123,
+          "f1": 0.1781045751633987
+        },
+        "quiet_alert_share": 0.8830402010050251,
+        "n_multi_match": 7
+      }
+    },
+    {
+      "seed": 45,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_undetected": 35,
+        "recall": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            0,
+            5
+          ],
+          "stuck_sensor": [
+            0,
+            5
+          ],
+          "weak_pump": [
+            0,
+            5
+          ],
+          "valve_fault": [
+            0,
+            5
+          ],
+          "manipulated_readings": [
+            0,
+            5
+          ],
+          "manipulated_commands": [
+            0,
+            5
+          ],
+          "replayed_data": [
+            0,
+            5
+          ]
+        },
+        "median_delay_minutes": null,
+        "p90_delay_minutes": null,
+        "n_alarms": 0,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "event_precision": null,
+        "point": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 764,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "quiet_alert_share": 0.0,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 45,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.725111631199632,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 85.5,
+        "n_alarms": 90,
+        "n_false_alarms": 53,
+        "false_alarms_per_day": 0.5824175824175825,
+        "event_precision": 0.4111111111111111,
+        "point": {
+          "tp": 654,
+          "fp": 380,
+          "fn": 110,
+          "precision": 0.632495164410058,
+          "recall": 0.856020942408377,
+          "f1": 0.7274749721913237
+        },
+        "quiet_alert_share": 0.047666833918715505,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 45,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.725111631199632,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 153.0,
+        "n_alarms": 83,
+        "n_false_alarms": 48,
+        "false_alarms_per_day": 0.5274725274725275,
+        "event_precision": 0.42168674698795183,
+        "point": {
+          "tp": 644,
+          "fp": 365,
+          "fn": 120,
+          "precision": 0.6382556987115956,
+          "recall": 0.8429319371727748,
+          "f1": 0.7264523406655387
+        },
+        "quiet_alert_share": 0.04578524836929252,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 45,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 24,
+      "budget": 1.0,
+      "threshold": 2.0566639749098834,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 35,
+        "n_undetected": 0,
+        "recall": {
+          "estimate": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            5,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 105.0,
+        "n_alarms": 122,
+        "n_false_alarms": 85,
+        "false_alarms_per_day": 0.9340659340659341,
+        "event_precision": 0.30327868852459017,
+        "point": {
+          "tp": 665,
+          "fp": 5289,
+          "fn": 99,
+          "precision": 0.11168962042324487,
+          "recall": 0.8704188481675392,
+          "f1": 0.1979755879726109
+        },
+        "quiet_alert_share": 0.6634470647265429,
+        "n_multi_match": 2
+      }
+    },
+    {
+      "seed": 46,
+      "variant": "R0",
+      "flatness": null,
+      "window_hours": null,
+      "budget": null,
+      "threshold": null,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 0,
+        "n_undetected": 35,
+        "recall": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            0,
+            5
+          ],
+          "stuck_sensor": [
+            0,
+            5
+          ],
+          "weak_pump": [
+            0,
+            5
+          ],
+          "valve_fault": [
+            0,
+            5
+          ],
+          "manipulated_readings": [
+            0,
+            5
+          ],
+          "manipulated_commands": [
+            0,
+            5
+          ],
+          "replayed_data": [
+            0,
+            5
+          ]
+        },
+        "median_delay_minutes": null,
+        "p90_delay_minutes": null,
+        "n_alarms": 0,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "event_precision": null,
+        "point": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 669,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "quiet_alert_share": 0.0,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 46,
+      "variant": "B1",
+      "flatness": true,
+      "window_hours": 8,
+      "budget": 1.0,
+      "threshold": 4.073657704216261,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 32,
+        "n_undetected": 3,
+        "recall": {
+          "estimate": 0.9142857142857143,
+          "low": 0.8,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            3,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 37.5,
+        "p90_delay_minutes": 147.0,
+        "n_alarms": 39,
+        "n_false_alarms": 7,
+        "false_alarms_per_day": 0.07692307692307693,
+        "event_precision": 0.8205128205128205,
+        "point": {
+          "tp": 501,
+          "fp": 960,
+          "fn": 168,
+          "precision": 0.34291581108829566,
+          "recall": 0.7488789237668162,
+          "f1": 0.4704225352112676
+        },
+        "quiet_alert_share": 0.1190033469691335,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 46,
+      "variant": "S1",
+      "flatness": false,
+      "window_hours": 2,
+      "budget": 1.0,
+      "threshold": 3.3900279957619883,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 33,
+        "n_undetected": 2,
+        "recall": {
+          "estimate": 0.9428571428571428,
+          "low": 0.8571428571428571,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            4,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 87.0,
+        "n_alarms": 112,
+        "n_false_alarms": 79,
+        "false_alarms_per_day": 0.8681318681318682,
+        "event_precision": 0.29464285714285715,
+        "point": {
+          "tp": 563,
+          "fp": 399,
+          "fn": 106,
+          "precision": 0.5852390852390852,
+          "recall": 0.8415545590433483,
+          "f1": 0.6903740036787247
+        },
+        "quiet_alert_share": 0.049460766084046114,
+        "n_multi_match": 0
+      }
+    },
+    {
+      "seed": 46,
+      "variant": "S2",
+      "flatness": true,
+      "window_hours": 48,
+      "budget": 1.0,
+      "threshold": 2.1680478593309633,
+      "test": {
+        "n_incidents": 35,
+        "n_detected": 34,
+        "n_undetected": 1,
+        "recall": {
+          "estimate": 0.9714285714285714,
+          "low": 0.9142857142857143,
+          "high": 1.0
+        },
+        "per_class": {
+          "sensor_drift": [
+            5,
+            5
+          ],
+          "stuck_sensor": [
+            4,
+            5
+          ],
+          "weak_pump": [
+            5,
+            5
+          ],
+          "valve_fault": [
+            5,
+            5
+          ],
+          "manipulated_readings": [
+            5,
+            5
+          ],
+          "manipulated_commands": [
+            5,
+            5
+          ],
+          "replayed_data": [
+            5,
+            5
+          ]
+        },
+        "median_delay_minutes": 0.0,
+        "p90_delay_minutes": 85.5,
+        "n_alarms": 41,
+        "n_false_alarms": 29,
+        "false_alarms_per_day": 0.31868131868131866,
+        "event_precision": 0.2926829268292683,
+        "point": {
+          "tp": 617,
+          "fp": 6744,
+          "fn": 52,
+          "precision": 0.08382013313408504,
+          "recall": 0.922272047832586,
+          "f1": 0.15367372353673722
+        },
+        "quiet_alert_share": 0.8359985124581629,
+        "n_multi_match": 7
+      }
+    }
+  ],
+  "comparison": {
+    "seed": 42,
+    "budget": 1.0,
+    "B1 vs R0": {
+      "recall_difference": {
+        "estimate": 0.9714285714285714,
+        "low": 0.9142857142857143,
+        "high": 1.0
+      },
+      "verdict": "beats"
+    },
+    "R0 vs B1": {
+      "recall_difference": {
+        "estimate": -0.9714285714285714,
+        "low": -1.0,
+        "high": -0.9142857142857143
+      },
+      "verdict": "no evidence of a difference"
+    }
+  },
+  "repeat_seeds_b1": {
+    "seeds": [
+      43,
+      44,
+      45,
+      46
+    ],
+    "recall": {
+      "mean": 0.95,
+      "sd": 0.02735506022160967
+    },
+    "false_alarms_per_day": {
+      "mean": 0.5274725274725275,
+      "sd": 0.35631066752548485
+    },
+    "quiet_alert_share": {
+      "mean": 0.06595717845143217,
+      "sd": 0.03631342830944572
+    }
+  }
+}
