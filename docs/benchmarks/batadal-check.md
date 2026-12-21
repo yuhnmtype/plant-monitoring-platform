@@ -1,7 +1,7 @@
 # BATADAL verification (M0, 2026-11-06)
 
 Purpose: decide whether BATADAL can be a secondary evaluation set (brief, component 3).
-Method: read the official BATADAL data page and the WaterBenchmarkHub page in the browser tools of this session. **No data file was downloaded and no CSV header was inspected.**
+Method: read the official BATADAL data page and the WaterBenchmarkHub page in the browser tools of this session. **No data file was downloaded and no CSV header was inspected in M0.** The files were checked on 2026-12-21, see the last section.
 
 ## Verified from primary sources
 
@@ -32,7 +32,7 @@ Decision for the repo:
 3. Cite the paper above in the README and in results tables.
 4. Optional: ask the BATADAL team by email whether the data files themselves are CC BY 4.0.
 
-## Not verified (do not claim)
+## Not verified in M0 (the first three were settled on 2026-12-21, see the last section)
 
 - Exact header of each CSV, and whether a timestamp column exists in all three files.
 - Whether the test CSV contains an `ATT_FLAG` column or none.
@@ -49,3 +49,24 @@ Decision for the repo:
 - Limit 3: hourly sampling and a different network, so results are reported separately from simulator results and never pooled.
 
 Verdict: go, as a secondary evaluation, under the protocol in `docs/evaluation-criteria-v1.md` section 8. If a trustworthy test-label source cannot be established, the test-set part is dropped and that is stated in the README.
+
+## Check of 2026-12-21 (M4)
+
+The files were downloaded into the git-ignored folder `data/external/` and none is committed. BATADAL is simulated data.
+
+**Verdict on the test labels (criteria section 8, item 5): usable.** The official image and a machine-readable file by the paper's first author agree on every hour.
+
+| Source | Check | Result |
+|---|---|---|
+| Official image `Attacks_TestDataset.png` | Read by eye; duration = end - start + 1 h for all 7 rows | 7 attacks (ids 8-14), 407 hours; the end hour is included |
+| `data/test_dataset.csv` in `github.com/rtaormina/aeed` (Taormina) | Compared with the official test file and with the image | All 2,089 timestamps and 43 readings are equal; its `ATT_FLAG` marks the same 407 hours |
+| EPyT-Flow, `batadal_data.py` and `batadal.py` | Source read, index arithmetic repeated | Same 7 intervals, no source named. The label array is wrong: it divides by 15 minutes on an hourly file, so it flags 276 rows, of which 100 are attack hours. Not used |
+| Paper, Taormina et al. (2018) | The open copy at core.ac.uk returned HTTP 403 | Not read |
+
+Settled:
+- **Headers and timestamps.** All three files have `DATETIME` (dd/mm/yy HH) and 43 sensor columns on a complete hourly grid: 8,761 rows (dataset 03), 4,177 (dataset 04) and 2,089 (test). The headers of dataset 04 have leading spaces.
+- **`ATT_FLAG`.** The official test file has none. In dataset 03 it is always 0. In dataset 04 it is 1 for 219 rows and -999 for 3,958.
+- **Dataset 04 labels.** Its official attack list gives 7 attacks and 492 hours. `ATT_FLAG` covers 219 of them and misses attacks 2 and 7. M4 uses the list.
+- **Constant columns in dataset 03:** `S_PU1`, `F_PU3`, `S_PU3`, `F_PU5`, `S_PU5`, `F_PU9`, `S_PU9`.
+
+Still not verified: the competition's scoring formula, and whether the data files themselves are CC BY 4.0. The protocol for M4 is in `docs/specs/m4.md`.
