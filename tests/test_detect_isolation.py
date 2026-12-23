@@ -1,4 +1,5 @@
-"""Static check: a detector module imports only the standard library, numpy and plantmon.detect.
+"""Static check: a detector imports only the standard library, numpy, sklearn, threadpoolctl and
+plantmon.detect.
 
 So it cannot reach the evaluation code, the incident schedule or the database. The name of the
 label table must not occur either. importlib and __import__ are refused too. Known limit: other
@@ -13,11 +14,12 @@ import pytest
 
 PACKAGE = Path("src/plantmon/detect")
 FORBIDDEN_TEXTS = ("incident_labels", "__import__")
+THIRD_PARTY = {"numpy", "sklearn", "threadpoolctl"}
 
 
 def allowed(module: str) -> bool:
     return (
-        module.split(".")[0] in (sys.stdlib_module_names | {"numpy"}) - {"importlib"}
+        module.split(".")[0] in (sys.stdlib_module_names | THIRD_PARTY) - {"importlib"}
         or module == "plantmon.detect"
         or module.startswith("plantmon.detect.")
     )
@@ -41,7 +43,8 @@ def check_package(root: Path) -> list[str]:
 
 
 def test_detectors_import_nothing_forbidden():
-    assert {p.name for p in PACKAGE.rglob("*.py")} >= {"ranges.py", "control_chart.py"}
+    names = {p.name for p in PACKAGE.rglob("*.py")}
+    assert names >= {"ranges.py", "control_chart.py", "autoencoder.py"}
     assert check_package(PACKAGE) == []
 
 
@@ -58,6 +61,8 @@ def test_detectors_import_nothing_forbidden():
         "from ..evaluation import events",
         "from . import ranges",
         "import plantmon.detection",
+        "import pandas",
+        "import scipy",
         "def f():\n    from plantmon.sim import schedule",
         "x = 1  # reads incident_labels",
         "import importlib",
@@ -75,6 +80,8 @@ def test_the_check_finds_a_bad_source(source):
         "import math\nfrom collections.abc import Sequence",
         "import numpy as np\nfrom numpy.lib.stride_tricks import sliding_window_view",
         "from plantmon.detect.ranges import range_alerts\nimport plantmon.detect",
+        "from sklearn.neural_network import MLPRegressor",
+        "from threadpoolctl import threadpool_limits",
     ],
 )
 def test_the_check_accepts_a_good_source(source):

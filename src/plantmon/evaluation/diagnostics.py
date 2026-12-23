@@ -3,22 +3,35 @@
 D-1 uses the incident schedule only. D-2 compares B1 with and without its flatness chart on the
 training split only. D-3 checks the threshold rule that stops at the first budget crossing, also on
 the training split only. The acceptance rules of D-2 and D-3 were written down before measuring.
+D-4 (docs/specs/m4.md) compares L1 with B1 on the training splits of the M3 seeds, with rules fixed
+before measuring.
 
 The training split holds no incidents, so D-2 and D-3 inject diagnostic incidents into a copy of
 it, in memory. Nothing is stored, and B1 is still fitted on the clean training rows.
 
-Run: python -m plantmon.evaluation.diagnostics profiles/<profile>/profile.yaml
+Run: python -m plantmon.evaluation.diagnostics profiles/<profile>/profile.yaml [d4]
 """
 
 import sys
+import time
 import zlib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 import numpy as np
 
 from plantmon.core.profile import load_profile
+from plantmon.detect.autoencoder import (
+    L1_GRID,
+    MAX_EPOCHS,
+    STOPPING_TAIL,
+    L1Config,
+    fit_autoencoder,
+    score_autoencoder,
+    weights_sha256,
+)
 from plantmon.detect.control_chart import (
     B1_WINDOW_HOURS,
     fit_control_chart,
@@ -26,7 +39,12 @@ from plantmon.detect.control_chart import (
     window_samples,
 )
 from plantmon.evaluation.events import evaluate_events, merge_alerts, multi_match_count
-from plantmon.evaluation.thresholds import OperatingPoint, select_threshold
+from plantmon.evaluation.thresholds import (
+    OperatingPoint,
+    quiet_mask,
+    select_threshold,
+    share_cap,
+)
 from plantmon.sim.inject import simulate_run
 from plantmon.sim.schedule import Incident, _schedule_split, generate_schedule
 from plantmon.sim.signals import simulate, split_bounds, timestamps
@@ -256,5 +274,291 @@ def threshold_rule_check(
     print(f"\nD-3 at the eligible W: control {control}, gain {gain}, harm {harm}")
 
 
+# --- D-4: L1 against B1 on the training splits (docs/specs/m4.md, "Gate D-4") -----------------
+
+GATE_BLOCK = timedelta(days=91)
+D4_B1_HOURS = (2, 8)  # B1's eligible windows, docs/specs/m3.md row 21
+GAIN_RATE, HARM_RATE = 0.25, 1.0  # false alarms per day
+D4_RANDOM_STATES = (0, 1, 2)  # 0 decides; 1 and 2 are reported only
+MIN_MISSES, MAX_FEWER, MAX_FEWER_PER_CLASS, MAX_CONTROL = 9, 9, 5, 20
+
+
+@dataclass(frozen=True)
+class GateOutcome:
+    """One system on one seed at one false-alarm rate."""
+
+    threshold: float
+    detected: tuple[bool, ...]  # per incident, on the gate block with incidents
+    control: tuple[bool, ...]  # per incident span, on the clean gate block
+    quiet_share: float  # on the gate block with incidents
+    cap: float  # q(W) of rule v2 on the gate block
+
+
+@dataclass(frozen=True)
+class FitInfo:
+    seconds: float
+    epochs: int
+    best_epoch: int
+    sha256: str
+
+
+def count_alarms(alerts: np.ndarray, gap_intervals: int = 3) -> int:
+    """merge_alerts on a regular grid without gaps, counted only (it is too slow per threshold)."""
+    on = np.flatnonzero(alerts)
+    return 0 if len(on) == 0 else 1 + int((np.diff(on) > gap_intervals).sum())
+
+
+def clean_threshold(scores: np.ndarray, duration: timedelta, rate: float) -> float:
+    """Lowest k before the first crossing of rate, going down from the largest score.
+
+    The scores come from the clean gate block, so every alarm is a false one.
+    """
+    days = duration / timedelta(days=1)
+    candidates = np.unique(scores[~np.isnan(scores)])[::-1]
+    chosen = float(candidates[0])
+    for k in candidates:
+        if count_alarms(scores > k) / days > rate:
+            break
+        chosen = float(k)
+    return chosen
+
+
+def gate_outcome(
+    times: Sequence[datetime],
+    clean_scores: np.ndarray,
+    scores: np.ndarray,
+    incidents: Sequence[Incident],
+    classes: Sequence[str],
+    interval: timedelta,
+    window: timedelta,
+    rate: float,
+) -> GateOutcome:
+    """Threshold from the clean scores at rate, then detection, control and quiet share."""
+    steps = {b - a for a, b in zip(times, times[1:])}
+    if steps != {interval}:
+        raise ValueError("the gate block must be a regular grid without gaps")
+    duration = times[-1] + interval - times[0]
+    k = clean_threshold(clean_scores, duration, rate)
+    found = evaluate_events(times, scores > k, incidents, classes, interval, duration)
+    control = evaluate_events(times, clean_scores > k, incidents, classes, interval, duration)
+    if len(merge_alerts(times, clean_scores > k, interval)) != count_alarms(clean_scores > k):
+        raise RuntimeError(f"the fast alarm count differs from merge_alerts at k = {k}")
+    return GateOutcome(
+        threshold=k,
+        detected=tuple(d is not None for d in found.delays),
+        control=tuple(d is not None for d in control.delays),
+        quiet_share=float((scores > k)[quiet_mask(times, incidents)].mean()),
+        cap=share_cap(times, incidents, interval, window),
+    )
+
+
+def gate_rows(
+    times: Sequence[datetime], train_bounds: tuple[datetime, datetime], gate: timedelta
+) -> tuple[list[int], list[int]]:
+    """Return the training rows before the gate block, and those of the gate block."""
+    low, high = train_bounds
+    before = [k for k, t in enumerate(times) if low <= t < high - gate]
+    block = [k for k, t in enumerate(times) if high - gate <= t < high]
+    return before, block
+
+
+def d4_incidents(profile: dict, seed: int, gate: timedelta = GATE_BLOCK) -> list[Incident]:
+    """Schedule diagnostic incidents in the gate block, by the rules of the other splits."""
+    high = split_bounds(profile)["train"][1]
+    rng = np.random.default_rng([seed, zlib.crc32(b"d4_gate_block")])
+    return _schedule_split(profile, "train", (high - gate, high), rng)
+
+
+def d4_seed(
+    times: Sequence[datetime],
+    clean: np.ndarray,
+    injected: np.ndarray,
+    incidents: Sequence[Incident],
+    classes: Sequence[str],
+    train_bounds: tuple[datetime, datetime],
+    interval: timedelta,
+    configs: Sequence[L1Config] = L1_GRID,
+    random_states: Sequence[int] = D4_RANDOM_STATES,
+    gate: timedelta = GATE_BLOCK,
+    tail: timedelta = STOPPING_TAIL,
+    max_epochs: int = MAX_EPOCHS,
+) -> tuple[dict, dict]:
+    """Run D-4 on one seed. Rows outside the training split are never read.
+
+    Returns ({system: {rate: GateOutcome}}, {system: FitInfo}). Systems are "B1 2 h", "B1 8 h",
+    then "<config> rs <random state>". Both detectors are fitted on clean rows before the block.
+    """
+    before, block = gate_rows(times, train_bounds, gate)
+    block_times = [times[k] for k in block]
+    if any(i.start < block_times[0] or i.end > block_times[-1] + interval for i in incidents):
+        raise ValueError("an incident lies outside the gate block")
+    before_times = [times[k] for k in before]
+    fit_values, clean_block, injected_block = clean[before], clean[block], injected[block]
+    ids = ["gate"] * len(block)
+    outcomes: dict[str, dict[float, GateOutcome]] = {}
+    fits: dict[str, FitInfo] = {}
+
+    def record(system: str, hours: int, score) -> None:
+        clean_scores, scores = score(clean_block), score(injected_block)
+        outcomes[system] = {
+            rate: gate_outcome(block_times, clean_scores, scores, incidents, classes, interval,
+                               timedelta(hours=hours), rate)
+            for rate in (GAIN_RATE, HARM_RATE)
+        }
+
+    for hours in D4_B1_HOURS:
+        chart = fit_control_chart(
+            before_times, fit_values, window_samples(hours, interval), interval, flatness=True
+        )
+        record(f"B1 {hours} h", hours,
+               lambda v, chart=chart: score_control_chart(chart, block_times, v, ids))
+    for config in configs:
+        for state in random_states:
+            started = time.perf_counter()
+            model = fit_autoencoder(before_times, fit_values, config, interval, state,
+                                    max_epochs=max_epochs, tail=tail)
+            system = f"{config.name} rs {state}"
+            fits[system] = FitInfo(time.perf_counter() - started, model.epochs, model.best_epoch,
+                                   weights_sha256(model))
+            record(system, config.hours,
+                   lambda v, model=model: score_autoencoder(model, block_times, v, ids))
+    return outcomes, fits
+
+
+def best_b1(per_window: Mapping[int, GateOutcome]) -> tuple[int, GateOutcome]:
+    """B1's better window at one rate: more detected, then larger k, then shorter W."""
+    return max(
+        per_window.items(), key=lambda item: (sum(item[1].detected), item[1].threshold, -item[0])
+    )
+
+
+def d4_rules(
+    classes: Sequence[str],
+    b1_gain: Sequence[bool],
+    b1_harm: Sequence[bool],
+    gain: Sequence[bool],
+    harm: Sequence[bool],
+    control: Sequence[bool],
+    shares_ok: bool,
+) -> tuple[str, bool, bool]:
+    """Return (a), (b) and (c) for one configuration, pooled over the seeds.
+
+    classes and every flag list run over the same incidents in one order. gain and b1_gain are
+    at 0.25 per day, harm and b1_harm at 1 per day, control at 0.25 per day on the clean block.
+    (a) is "pass", "FAIL" or "not measurable"; "not measurable" counts as not shown.
+    """
+    misses = [k for k, hit in enumerate(b1_gain) if not hit]
+    if len(misses) < MIN_MISSES:
+        rule_a = "not measurable"
+    else:
+        rule_a = "pass" if 3 * sum(gain[k] for k in misses) >= len(misses) else "FAIL"
+
+    def found(flags, own):
+        return sum(hit for hit, c in zip(flags, classes) if c == own)
+
+    rule_b = (
+        sum(b1_harm) - sum(harm) <= MAX_FEWER
+        and all(found(b1_harm, c) - found(harm, c) <= MAX_FEWER_PER_CLASS for c in set(classes))
+        and shares_ok
+    )
+    return rule_a, rule_b, sum(control) <= MAX_CONTROL
+
+
+def _d4_one_seed(job: tuple[str, int]) -> tuple[int, list[Incident], dict, dict]:
+    profile_path, seed = job
+    profile = load_profile(profile_path)
+    interval = timedelta(minutes=profile["sampling"]["interval_minutes"])
+    incidents = d4_incidents(profile, seed)
+    sensor_ids = [s["id"] for s in profile["sensors"]]
+    clean = simulate(profile, seed).reported
+    injected = simulate_run(profile, seed, incidents).reported
+    clean, injected = (np.column_stack([r[i] for i in sensor_ids]) for r in (clean, injected))
+    classes = [c["id"] for c in profile["incident_classes"]]
+    outcomes, fits = d4_seed(timestamps(profile), clean, injected, incidents, classes,
+                             split_bounds(profile)["train"], interval)
+    return seed, incidents, outcomes, fits
+
+
+def d4_main(profile_path: str) -> None:
+    profile = load_profile(profile_path)
+    classes = [c["id"] for c in profile["incident_classes"]]
+    with ProcessPoolExecutor(len(SEEDS)) as pool:  # one process per seed, one BLAS thread each
+        results = list(pool.map(_d4_one_seed, [(profile_path, seed) for seed in SEEDS]))
+
+    print("All data is simulated. D-4 on the training splits only: gate block = the last"
+          f" {GATE_BLOCK.days} days, stopping tail = the {STOPPING_TAIL.days} days before it.\n")
+    print("| Seed | System | Rate | k | Detected | Control | Quiet share | q(W) |")
+    print("|---" * 8 + "|")
+    for seed, _, outcomes, _ in results:
+        for system, by_rate in outcomes.items():
+            for rate, o in by_rate.items():
+                print(f"| {seed} | {system} | {rate:g} | {o.threshold:.4f} | {sum(o.detected)}"
+                      f" of {len(o.detected)} | {sum(o.control)} | {o.quiet_share:.4f}"
+                      f" | {o.cap:.4f} |")
+
+    print("\nFits: seconds, epochs run, best epoch, SHA-256 of weights and constants (first 16)\n")
+    print("| Seed | System | Seconds | Epochs | Best | SHA-256 |\n" + "|---" * 6 + "|")
+    for seed, _, _, fits in results:
+        for system, f in fits.items():
+            print(f"| {seed} | {system} | {f.seconds:.1f} | {f.epochs} | {f.best_epoch}"
+                  f" | `{f.sha256[:16]}` |")
+
+    incident_classes = [i.class_id for _, incidents, _, _ in results for i in incidents]
+    b1: dict[float, list[bool]] = {}
+    print()
+    for rate in (GAIN_RATE, HARM_RATE):
+        b1[rate] = []
+        for seed, _, outcomes, _ in results:
+            hours, chosen = best_b1({h: outcomes[f"B1 {h} h"][rate] for h in D4_B1_HOURS})
+            print(f"B1 at {rate:g} per day, seed {seed}: W = {hours} h")
+            b1[rate] += chosen.detected
+
+    def pooled(system: str, rate: float, field: str) -> list[bool]:
+        return [x for _, _, outcomes, _ in results for x in getattr(outcomes[system][rate], field)]
+
+    def class_cells(flags: Sequence[bool]) -> str:
+        return " | ".join(
+            f"{sum(hit for hit, c in zip(flags, incident_classes) if c == own)}"
+            f" of {incident_classes.count(own)}"
+            for own in classes
+        )
+
+    systems = [f"{c.name} rs {s}" for c in L1_GRID for s in D4_RANDOM_STATES]
+    print("\nPer class at 1 per day, pooled over the seeds (detected of total)\n")
+    print("| System | " + " | ".join(classes) + " |\n" + "|---" * (1 + len(classes)) + "|")
+    print(f"| B1 (better W) | {class_cells(b1[HARM_RATE])} |")
+    for system in systems:
+        print(f"| {system} | {class_cells(pooled(system, HARM_RATE, 'detected'))} |")
+
+    misses = sum(not hit for hit in b1[GAIN_RATE])
+    print(f"\nB1 misses at {GAIN_RATE:g} per day: {misses} of {len(b1[GAIN_RATE])}."
+          f" B1 detected at {HARM_RATE:g} per day: {sum(b1[HARM_RATE])}.\n")
+    print("| System | Gain hits | Detected at 1/day | Control at 0.25/day | Shares within q"
+          " | (a) | (b) | (c) | Decides |\n" + "|---" * 9 + "|")
+    kept = []
+    for system in systems:
+        gain = pooled(system, GAIN_RATE, "detected")
+        harm = pooled(system, HARM_RATE, "detected")
+        control = pooled(system, GAIN_RATE, "control")
+        shares_ok = all(
+            outcomes[system][HARM_RATE].quiet_share <= outcomes[system][HARM_RATE].cap
+            for _, _, outcomes, _ in results
+        )
+        rule_a, rule_b, rule_c = d4_rules(
+            incident_classes, b1[GAIN_RATE], b1[HARM_RATE], gain, harm, control, shares_ok
+        )
+        hits = sum(g for g, b in zip(gain, b1[GAIN_RATE]) if not b)
+        decides = system.endswith(f"rs {D4_RANDOM_STATES[0]}")
+        if decides and rule_b and rule_c:
+            kept.append(system.split()[0])
+        print(f"| {system} | {hits} of {misses} | {sum(harm)} | {sum(control)} | {shares_ok}"
+              f" | {rule_a} | {'pass' if rule_b else 'FAIL'} | {'pass' if rule_c else 'FAIL'}"
+              f" | {'yes' if decides else 'no'} |")
+    print(f"\nConfigurations left for validation: {kept or 'none: stop and ask Huy'}")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[2:] == ["d4"]:
+        d4_main(sys.argv[1])
+    else:
+        main(sys.argv[1])

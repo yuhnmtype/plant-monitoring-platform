@@ -1,8 +1,8 @@
 """Threshold sweep and selection (criteria section 4) on hand-computed synthetic scores.
 
 Grid: interval 15 minutes, times t(0)..t(95), split 1 day, so false alarms per day equals the
-number of false alarms. Incidents A = [t(20), t(24)) and B = [t(60), t(64)). Every expected value
-is a literal written by hand.
+number of false alarms. Incidents A = [t(20), t(24)) and B = [t(60), t(64)), so 88 timestamps are
+quiet (22 h). Every expected value is a literal written by hand.
 """
 
 import math
@@ -14,6 +14,7 @@ from plantmon.evaluation.thresholds import (
     OperatingPoint,
     Selection,
     select_threshold,
+    share_cap,
     sweep_thresholds,
 )
 from plantmon.sim.schedule import Incident
@@ -26,14 +27,15 @@ INCIDENTS = [
     Incident("c1", "fault", "validation", TIMES[60], TIMES[64]),
 ]
 
-# threshold, recall, false alarms per day, detected incidents, false alarms.
+# threshold, recall, false alarms per day, detected incidents, false alarms, quiet alert share.
 # Threshold 3.0 gives the same (recall, false alarms) as 4.0, so the log keeps only 4.0.
+# Quiet alerts: t(40) from k = 2.0 down, t(80) at k = 0.0.
 LOG = [
-    OperatingPoint(5.0, 0.0, 0.0, 0, 0),
-    OperatingPoint(4.0, 0.5, 0.0, 1, 0),
-    OperatingPoint(2.0, 0.5, 1.0, 1, 1),
-    OperatingPoint(1.0, 1.0, 1.0, 2, 1),
-    OperatingPoint(0.0, 1.0, 2.0, 2, 2),
+    OperatingPoint(5.0, 0.0, 0.0, 0, 0, 0.0),
+    OperatingPoint(4.0, 0.5, 0.0, 1, 0, 0.0),
+    OperatingPoint(2.0, 0.5, 1.0, 1, 1, 1 / 88),
+    OperatingPoint(1.0, 1.0, 1.0, 2, 1, 1 / 88),
+    OperatingPoint(0.0, 1.0, 2.0, 2, 2, 2 / 88),
 ]
 
 
@@ -80,7 +82,10 @@ def test_t5_fallback_takes_lowest_false_alarms_then_highest_recall():
 
 def test_t6_best_feasible_recall_zero_returns_the_largest_threshold():
     points = sweep(scores({40: 3.0}))
-    assert points == [OperatingPoint(3.0, 0.0, 0.0, 0, 0), OperatingPoint(0.0, 0.0, 1.0, 0, 1)]
+    assert points == [
+        OperatingPoint(3.0, 0.0, 0.0, 0, 0, 0.0),
+        OperatingPoint(0.0, 0.0, 1.0, 0, 1, 1 / 88),
+    ]
     assert select_threshold(points, 0.5) == Selection(points[0], True)
 
 
@@ -133,3 +138,48 @@ def test_selection_stops_at_the_first_point_over_the_budget():
         assert select_threshold(given, 1.0) == Selection(points[1], True)
         assert select_threshold(given, 0.5) == Selection(points[0], True)
         assert select_threshold(given, 1.0, first_crossing=False) == Selection(points[4], True)
+
+
+# --- rule v2: cap on the quiet alert share (docs/specs/m4.md) -------------------------------
+
+
+def test_share_cap_by_hand():
+    # 2 incidents x W / 22 quiet hours, plus the base of 5%.
+    assert share_cap(TIMES, INCIDENTS, STEP, timedelta(hours=2)) == pytest.approx(0.05 + 4 / 22)
+    assert share_cap(TIMES, INCIDENTS, STEP, timedelta(hours=8)) == pytest.approx(0.05 + 16 / 22)
+    assert share_cap(TIMES, INCIDENTS, STEP, timedelta(hours=2), base=0.0) == pytest.approx(4 / 22)
+    with pytest.raises(ValueError):
+        share_cap(TIMES[20:24], INCIDENTS[:1], STEP, timedelta(hours=2))
+
+
+def test_v2_cap_rejects_a_long_alarm_that_the_m3_rule_selects():
+    # t(21) inside A; t(36)..t(63) one long alarm that reaches B. Of it, t(36)..t(59) are quiet.
+    values = scores({21: 5.0, **dict.fromkeys(range(36, 64), 1.0)})
+    points = sweep(values)
+    assert points == [
+        OperatingPoint(5.0, 0.0, 0.0, 0, 0, 0.0),
+        OperatingPoint(1.0, 0.5, 0.0, 1, 0, 0.0),
+        OperatingPoint(0.0, 1.0, 0.0, 2, 0, 24 / 88),
+    ]
+    q2 = share_cap(TIMES, INCIDENTS, STEP, timedelta(hours=2))  # 0.2318 < 24 / 88 = 0.2727
+    q8 = share_cap(TIMES, INCIDENTS, STEP, timedelta(hours=8))
+    assert select_threshold(points, 1.0) == Selection(points[2], True)  # M3 rule, unchanged
+    assert select_threshold(points, 1.0, cap=q2) == Selection(points[1], True)
+    assert select_threshold(points, 1.0, cap=24 / 88) == Selection(points[2], True)  # inclusive
+    assert select_threshold(points, 1.0, cap=q8) == Selection(points[2], True)
+
+
+def test_v2_cap_keeps_the_stop_at_the_first_budget_crossing():
+    points = [
+        OperatingPoint(5.0, 0.0, 0.0, 0, 0, 0.0),
+        OperatingPoint(4.0, 0.25, 1.0, 1, 1, 0.01),
+        OperatingPoint(3.0, 0.5, 3.0, 2, 3, 0.02),
+        OperatingPoint(1.0, 1.0, 0.0, 4, 0, 0.03),
+    ]
+    assert select_threshold(points, 1.0, cap=0.5) == Selection(points[1], True)
+    assert select_threshold(points, 1.0, cap=0.005) == Selection(points[0], True)
+
+
+def test_v2_cap_needs_the_share_of_every_point():
+    with pytest.raises(ValueError):
+        select_threshold(LOG[:2] + [OperatingPoint(2.0, 0.5, 1.0, 1, 1)], 1.0, cap=0.1)

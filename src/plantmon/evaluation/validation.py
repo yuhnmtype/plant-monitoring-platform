@@ -34,7 +34,12 @@ from plantmon.detect.control_chart import fit_control_chart, score_control_chart
 from plantmon.detect.ranges import range_alerts
 from plantmon.evaluation.diagnostics import BUDGETS, SEEDS
 from plantmon.evaluation.events import evaluate_events, merge_alerts, multi_match_count
-from plantmon.evaluation.thresholds import OperatingPoint, select_threshold, sweep_thresholds
+from plantmon.evaluation.thresholds import (
+    OperatingPoint,
+    quiet_mask,
+    select_threshold,
+    sweep_thresholds,
+)
 from plantmon.sim.schedule import Incident
 from plantmon.sim.signals import split_bounds
 
@@ -179,8 +184,7 @@ def select_for_variant(
 
 def quiet_alert_share(run: RunData, alerts: np.ndarray) -> float:
     """Return the share of timestamps outside every incident that raise an alert."""
-    quiet = np.array([not any(i.start <= t < i.end for i in run.incidents) for t in run.times])
-    return float(alerts[quiet].mean())
+    return float(alerts[quiet_mask(run.times, run.incidents)].mean())
 
 
 def _git(*args: str) -> str:
@@ -227,11 +231,12 @@ def main(profile_path: str) -> int:
         )
         multi = multi_match_count(merge_alerts(run.times, alerts, run.interval), run.incidents)
         counts = (m.n_detected, m.n_false_alarms, multi)
-        rows.append((run.seed, "R0", "", "", *counts))
+        r0_share = quiet_alert_share(run, alerts)
+        rows.append((run.seed, "R0", "", "", *counts, repr(r0_share)))
         configs.append(_config(run, "R0", None, None, None, None, counts))
         selected.append(
             f"| {run.seed} | R0 | - | - | - | {m.n_detected} of {m.n_incidents} | {m.recall:.3f}"
-            f" | {m.false_alarms_per_day:.3f} | {multi} | {quiet_alert_share(run, alerts):.4f}"
+            f" | {m.false_alarms_per_day:.3f} | {multi} | {r0_share:.4f}"
             " | - |"
         )
         for variant, (flatness, windows) in VARIANTS.items():
@@ -243,7 +248,7 @@ def main(profile_path: str) -> int:
                 print(sweeps_md[-1], flush=True)
                 rows += [
                     (run.seed, variant, hours, repr(p.threshold), p.n_detected,
-                     p.n_false_alarms, s.multi[p.threshold])
+                     p.n_false_alarms, s.multi[p.threshold], repr(p.quiet_share))
                     for p in s.points
                 ]
             points = {hours: s.points for hours, s in sweeps.items()}
@@ -286,7 +291,7 @@ def main(profile_path: str) -> int:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(
             ("seed", "variant", "window_hours", "threshold", "n_detected", "n_false_alarms",
-             "n_multi_match")
+             "n_multi_match", "quiet_share")
         )
         writer.writerows(rows)
     first = runs[0]
