@@ -129,13 +129,15 @@ def test_the_freeze_file_is_stable_and_the_refit_check_refuses_a_change():
     train = related()
     relations = fit_relations(train, PAIRS)
     ids = ["s0", "s1", "s2"]
-    entries = {48: frozen_entry(relations, ids), 47: frozen_entry(relations, ids)}
+    entries = {48: frozen_entry(relations, ids, "r48"), 47: frozen_entry(relations, ids, "r47")}
     data = freeze_bytes(entries, "abc")
     assert data == freeze_bytes(entries, "abc") and b"\r" not in data and data.endswith(b"}\n")
     document = json.loads(data)
     assert list(document) == ["note", "spec", "code_commit", "window_samples", "percentile",
                               "seeds"]
     assert list(document["seeds"]) == ["47", "48"]
+    assert list(document["seeds"]["47"]) == ["training_rows_sha256", "pairs", "c", "sha256"]
+    assert document["seeds"]["47"]["training_rows_sha256"] == "r47"
     assert document["seeds"]["47"]["pairs"][0]["source"] == "s0"
     assert document["seeds"]["47"]["c"] == relations.c  # floats round-trip exactly
 

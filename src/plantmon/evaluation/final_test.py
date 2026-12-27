@@ -96,14 +96,39 @@ def check_allowed(profile_sha256: str) -> tuple[dict, str]:
     return config, tagged.stdout.decode().strip()
 
 
-def check_training_rows(run: RunData, profile: dict) -> None:
-    """Refuse a run whose stored training rows are not what the seed generates."""
+TRAINING_ROWS_TOLERANCE = 1e-12  # absolute; Windows and Linux differ in the last bit (spec I39)
+
+
+def training_rows_sha256(values: np.ndarray) -> str:
+    """SHA-256 of stored training rows as little-endian float64 with their shape."""
+    data = np.ascontiguousarray(values, dtype="<f8")
+    return hashlib.sha256(repr(data.shape).encode() + data.tobytes()).hexdigest()
+
+
+def check_training_rows(
+    run: RunData, profile: dict, expected_sha256: str | None = None
+) -> float:
+    """Refuse a run whose stored training rows are not what the seed generates.
+
+    (i) With expected_sha256 (recorded before the test), the stored rows must hash to it exactly.
+    (ii) They must equal the rows regenerated from the seed within TRAINING_ROWS_TOLERANCE.
+    Returns the largest absolute difference of (ii).
+    """
+    if expected_sha256 is not None and training_rows_sha256(run.train_values) != expected_sha256:
+        raise ValueError(f"run {run.run_id}, seed {run.seed}: training rows hash differs")
     low, high = split_bounds(profile)["train"]
     rows = [low <= t < high for t in timestamps(profile)]
     clean = simulate(profile, run.seed).reported  # the training split holds no incident
     expected = np.column_stack([clean[s["id"]] for s in profile["sensors"]])[rows]
-    if not np.array_equal(run.train_values, expected):
+    if run.train_values.shape != expected.shape:
         raise ValueError(f"run {run.run_id}, seed {run.seed}: training rows differ from the seed's")
+    largest = float(np.abs(run.train_values - expected).max(initial=0.0))
+    if not largest <= TRAINING_ROWS_TOLERANCE:
+        raise ValueError(
+            f"run {run.run_id}, seed {run.seed}: training rows differ from the seed's"
+            f" (max |diff| {largest:.3e})"
+        )
+    return largest
 
 
 def entry_alerts(run: RunData, entry: dict) -> np.ndarray:
@@ -289,7 +314,8 @@ def main(profile_path: str) -> int:
     with connect() as conn:
         runs = {seed: load_checked_run(conn, profile, sha, seed, "test") for seed in seeds}
     for run in runs.values():
-        check_training_rows(run, profile)
+        largest = check_training_rows(run, profile)
+        print(f"seed {run.seed}: training rows within tolerance, max |diff| {largest:.3e}")
 
     result = {
         "simulated": True,

@@ -3,13 +3,14 @@
 docs/specs/m4.md, "D1 design". All data is simulated. Nothing here reads a test split:
 - D1-T uses the D-4 copies of seeds 42-46 (the training split, in memory), with the rules (a) gain,
   (b) harm and (c) control fixed in the spec before measuring.
-- The freeze fits D1 on the training rows of seeds 47-51, regenerated from the seed (the stored
-  training rows are the same; final_test.check_training_rows checks that).
+- The freeze fits D1 on the stored training rows of seeds 47-51, the rows the test run reads
+  (I36, I39). The loader is asked for the validation split, never the test split.
 - d1_report is for the M4 test run; it is only tested here, on hand-made flags.
 
 Run: python -m plantmon.evaluation.d1 profiles/<profile>/profile.yaml d1t|freeze
 """
 
+import hashlib
 import json
 import math
 import sys
@@ -22,6 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from plantmon.core.profile import load_profile
+from plantmon.core.store import connect
 from plantmon.detect.control_chart import fit_control_chart, score_control_chart, window_samples
 from plantmon.diagnose.relations import (
     ATTACK,
@@ -45,7 +47,8 @@ from plantmon.evaluation.diagnostics import (
 )
 from plantmon.evaluation.diagnostics import SEEDS as D1T_SEEDS
 from plantmon.evaluation.events import Alarm, merge_alerts, overlaps
-from plantmon.evaluation.validation import _git
+from plantmon.evaluation.final_test import check_training_rows, training_rows_sha256
+from plantmon.evaluation.validation import _git, load_checked_run
 from plantmon.evaluation.validation_m4 import SEEDS as FREEZE_SEEDS
 from plantmon.sim.inject import simulate_run
 from plantmon.sim.schedule import Incident
@@ -66,14 +69,6 @@ def profile_pairs(profile: dict) -> tuple[list[str], list[tuple[int, int]]]:
 
 def incident_types(profile: dict) -> dict[str, str]:
     return {c["id"]: c["type"] for c in profile["incident_classes"]}
-
-
-def training_rows(profile: dict, seed: int) -> np.ndarray:
-    """The clean training rows of one seed, sensors in profile order."""
-    low, high = split_bounds(profile)["train"]
-    rows = [low <= t < high for t in timestamps(profile)]
-    reported = simulate(profile, seed).reported  # the training split holds no incident
-    return np.column_stack([reported[s["id"]] for s in profile["sensors"]])[rows]
 
 
 def rows_between(times: Sequence[datetime], start: datetime, end: datetime) -> np.ndarray:
@@ -242,8 +237,10 @@ def d1t_main(profile_path: str) -> dict:
     return rules
 
 
-def frozen_entry(relations: Relations, sensor_ids: Sequence[str]) -> dict:
+def frozen_entry(relations: Relations, sensor_ids: Sequence[str], rows_sha256: str) -> dict:
+    """rows_sha256: final_test.training_rows_sha256 of the stored training rows of the fit."""
     return {
+        "training_rows_sha256": rows_sha256,
         "pairs": [
             {"source": sensor_ids[s], "follower": sensor_ids[f], "intercept": float(a),
              "slope": float(b), "sigma": float(sigma)}
@@ -279,12 +276,19 @@ def check_frozen(frozen: Mapping, seed: int, relations: Relations) -> None:
 
 def freeze_main(profile_path: str, path: Path = FROZEN_PATH) -> None:
     profile = load_profile(profile_path)
+    profile_sha256 = hashlib.sha256(Path(profile_path).read_bytes()).hexdigest()
     ids, pairs = profile_pairs(profile)
-    entries = {seed: frozen_entry(fit_relations(training_rows(profile, seed), pairs), ids)
-               for seed in FREEZE_SEEDS}
+    entries = {}
+    with connect() as conn:
+        for seed in FREEZE_SEEDS:
+            run = load_checked_run(conn, profile, profile_sha256, seed)  # scored = validation
+            largest = check_training_rows(run, profile)
+            rows_sha256 = training_rows_sha256(run.train_values)
+            entries[seed] = frozen_entry(fit_relations(run.train_values, pairs), ids, rows_sha256)
+            print(f"seed {seed}: stored training rows vs regenerated max |diff| {largest:.3e},"
+                  f" rows sha256 {rows_sha256[:16]}, c = {entries[seed]['c']:.4f},"
+                  f" constants sha256 {entries[seed]['sha256'][:16]}")
     path.write_bytes(freeze_bytes(entries, _git("rev-parse", "HEAD")))
-    for seed, entry in entries.items():
-        print(f"seed {seed}: c = {entry['c']:.4f}, sha256 {entry['sha256'][:16]}")
     print(f"wrote {path}")
 
 

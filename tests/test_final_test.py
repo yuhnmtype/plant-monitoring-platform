@@ -187,10 +187,32 @@ def test_the_whole_run(stored, frozen_repo, monkeypatch, tmp_path, capsys):
 def test_changed_training_rows_are_refused(stored):
     conn, run_id, profile, sha = stored
     run = validation.load_checked_run(conn, profile, sha, 42, "test")
-    final_test.check_training_rows(run, profile)
+    assert final_test.check_training_rows(run, profile) == 0.0
     run.train_values[7, 0] += 1e-9
+    with pytest.raises(ValueError, match=r"training rows differ.*max \|diff\|"):
+        final_test.check_training_rows(run, profile)
+
+
+def test_training_rows_within_the_tolerance_pass_and_report_the_largest_difference(stored):
+    conn, run_id, profile, sha = stored
+    run = validation.load_checked_run(conn, profile, sha, 42, "test")
+    before = run.train_values[7, 0]
+    run.train_values[7, 0] = before + 5e-13  # a last-bit-size difference, as Windows vs Linux
+    assert final_test.check_training_rows(run, profile) == pytest.approx(5e-13, rel=1e-3)
+    run.train_values[7, 0] = before + 2e-12
     with pytest.raises(ValueError, match="training rows differ"):
         final_test.check_training_rows(run, profile)
+
+
+def test_the_recorded_hash_of_the_stored_training_rows_is_compared_exactly(stored):
+    conn, run_id, profile, sha = stored
+    run = validation.load_checked_run(conn, profile, sha, 42, "test")
+    recorded = final_test.training_rows_sha256(run.train_values)
+    assert final_test.check_training_rows(run, profile, recorded) == 0.0
+    run.train_values[7, 0] = np.nextafter(run.train_values[7, 0], np.inf)  # one bit, in tolerance
+    with pytest.raises(ValueError, match="hash differs"):
+        final_test.check_training_rows(run, profile, recorded)
+    assert final_test.check_training_rows(run, profile) <= final_test.TRAINING_ROWS_TOLERANCE
 
 
 STEP = timedelta(minutes=15)
