@@ -34,6 +34,14 @@ python -m venv .venv
 
 This starts a local PostgreSQL container, stores one simulated run and writes `data/generated/chart.png`. Stop the database with `docker compose down`.
 
+## Running the tests
+
+With the database up (`docker compose up -d --wait db`), this runs ruff and the full pytest in a Linux container with the same Python and package versions as the `.venv` (`docker/test/`; why: `docs/deviations.md`, 2026-12-27):
+
+```powershell
+.\docker\test\run.ps1
+```
+
 ## Results
 
 **All data is simulated.** The numbers below come from the test split, which was evaluated once (2026-12-20), at thresholds chosen on the validation split and frozen before by the tag `m3-thresholds-frozen`. Sources: [test results](docs/results/m3c-test.md) and, for the choice of thresholds, [validation results](docs/results/m3b-validation.md).
