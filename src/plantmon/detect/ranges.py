@@ -29,3 +29,18 @@ def range_alerts(
         outside = (values[rows] < bounds[:, 0]) | (values[rows] > bounds[:, 1])
         alerts[rows] = outside.any(axis=1)
     return alerts
+
+
+def range_excess(values: np.ndarray, bounds: np.ndarray) -> np.ndarray:
+    """How far each value lies outside its range, in range widths: (n_times, n_sensors).
+
+    bounds is (n_sensors, 2) of low and high. 0 inside; inf outside a range of zero width.
+    """
+    if not np.isfinite(values).all() or not np.isfinite(bounds).all():
+        raise ValueError("values and bounds must be finite")
+    if bounds.shape != (values.shape[1], 2) or (bounds[:, 1] < bounds[:, 0]).any():
+        raise ValueError("every sensor needs a low bound no higher than its high bound")
+    excess = np.maximum(np.maximum(bounds[:, 0] - values, values - bounds[:, 1]), 0.0)
+    width = bounds[:, 1] - bounds[:, 0]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(excess > 0, excess / width, 0.0)

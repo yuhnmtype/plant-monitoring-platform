@@ -4,3 +4,7 @@
 # The frozen config is compared byte for byte with its tagged version (docs/specs/m3.md, row 26).
 docs/results/*.json text eol=lf
 docs/results/*.csv text eol=lf
+# Python and Markdown stay LF in the working tree too, so files edited on Windows (core.autocrlf)
+# do not show as whole-file changes and hashes over source bytes stay stable.
+*.py text eol=lf
+*.md text eol=lf

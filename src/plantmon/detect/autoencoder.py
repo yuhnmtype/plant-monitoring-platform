@@ -166,19 +166,27 @@ def score_autoencoder(
     times: Sequence[datetime],
     values: np.ndarray,
     split_ids: Sequence[str],
+    per_sensor: bool = False,
 ) -> np.ndarray:
-    """Return one score per row; NaN until the window is full within the row's own split."""
+    """Return one score per row; NaN until the window is full within the row's own split.
+
+    per_sensor returns (n_times, n_sensors) instead: each sensor's standardised error.
+    """
     _check(times, values)
     if values.shape[1] != model.slot_means.shape[1]:
         raise ValueError(f"fitted on {model.slot_means.shape[1]} sensors, got {values.shape[1]}")
     complete = complete_windows(times, split_ids, model.window, model.interval)
     z = (values - model.slot_means[time_slots(times, model.interval)]) / model.input_stds
-    scores = np.full(len(times), np.nan)
+    standardised = np.full(values.shape, np.nan)
     ends = np.flatnonzero(complete)
     if len(ends):
         with _blas_one_thread():
             errors = _sensor_errors(model.network, _inputs(z, ends, model.window), model.window)
-        scores[ends] = ((errors - model.error_means) / model.error_stds).max(axis=1)
+        standardised[ends] = (errors - model.error_means) / model.error_stds
+    if per_sensor:
+        return standardised
+    scores = np.full(len(times), np.nan)
+    scores[ends] = standardised[ends].max(axis=1)
     return scores
 
 

@@ -122,8 +122,12 @@ def score_control_chart(
     times: Sequence[datetime],
     values: np.ndarray,
     split_ids: Sequence[str],
+    per_sensor: bool = False,
 ) -> np.ndarray:
-    """Return one score per row; NaN until the window is full within the row's own split."""
+    """Return one score per row; NaN until the window is full within the row's own split.
+
+    per_sensor returns (n_times, n_sensors) instead: each sensor's largest |z| over the charts.
+    """
     _check(times, values)
     if values.shape[1] != chart.slot_means.shape[1]:
         raise ValueError(f"fitted on {chart.slot_means.shape[1]} sensors, got {values.shape[1]}")
@@ -131,6 +135,8 @@ def score_control_chart(
     residuals = values - chart.slot_means[time_slots(times, chart.interval)]
     statistics = _statistics(values, residuals, chart.window, chart.flatness)
     z = (statistics - chart.chart_means[:, None]) / chart.chart_stds[:, None]
+    if per_sensor:
+        return np.where(complete[:, None], np.abs(z).max(axis=0), np.nan)
     return np.where(complete, np.abs(z).max(axis=(0, 2)), np.nan)
 
 
