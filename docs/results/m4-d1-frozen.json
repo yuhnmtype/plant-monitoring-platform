@@ -1,0 +1,152 @@
+{
+  "note": "All data is simulated. D1 constants fitted on the training splits only.",
+  "spec": "docs/specs/m4.md, D1 design",
+  "code_commit": "6715667e02760419363fb14a6ca814108b17525a",
+  "window_samples": [
+    4,
+    32
+  ],
+  "percentile": 99.0,
+  "seeds": {
+    "47": {
+      "training_rows_sha256": "10e11754372b95b0cc6d81124bf0f140b93f08dcea64f122d6bc48f4696d49c0",
+      "pairs": [
+        {
+          "source": "pump_command",
+          "follower": "pump_flow",
+          "intercept": 11.058616984083642,
+          "slope": 2.699033195046151,
+          "sigma": 3.013953324686756
+        },
+        {
+          "source": "pump_command",
+          "follower": "pump_pressure",
+          "intercept": 1.9002535520095902,
+          "slope": 0.03000035285940201,
+          "sigma": 0.0497358844988132
+        },
+        {
+          "source": "valve_position",
+          "follower": "outlet_flow",
+          "intercept": -25.100262567541733,
+          "slope": 4.001771452109092,
+          "sigma": 3.006517827982591
+        }
+      ],
+      "c": 3.4645365570599473,
+      "sha256": "2ba43ace9cce875edf15261c81f3d79f311996d0c3afe829bcef611bfb1265a7"
+    },
+    "48": {
+      "training_rows_sha256": "3a7c4a2993c2420d9ad733ecbd08d2c26f4ce7a3ca20f9000320a9c17ffdf8a9",
+      "pairs": [
+        {
+          "source": "pump_command",
+          "follower": "pump_flow",
+          "intercept": 11.12541199950033,
+          "slope": 2.6982449098835555,
+          "sigma": 3.007339485180737
+        },
+        {
+          "source": "pump_command",
+          "follower": "pump_pressure",
+          "intercept": 1.8989514420589657,
+          "slope": 0.03001569050069413,
+          "sigma": 0.04998239611755201
+        },
+        {
+          "source": "valve_position",
+          "follower": "outlet_flow",
+          "intercept": -25.070472135971443,
+          "slope": 4.0013874411121195,
+          "sigma": 3.006548203249304
+        }
+      ],
+      "c": 3.554075083955369,
+      "sha256": "6fad523c704ea2d8e5a65960b6341cd509e148a4e866975e1bcdfe3042479a6c"
+    },
+    "49": {
+      "training_rows_sha256": "326213eb3e5be35d4fc603e3e25a4e45abd3ab3b7b9605c91cd04f29fd7a7295",
+      "pairs": [
+        {
+          "source": "pump_command",
+          "follower": "pump_flow",
+          "intercept": 10.922720089369164,
+          "slope": 2.7013120013467966,
+          "sigma": 2.9958938134200483
+        },
+        {
+          "source": "pump_command",
+          "follower": "pump_pressure",
+          "intercept": 1.9026617216089527,
+          "slope": 0.02997237530343205,
+          "sigma": 0.04990340437638436
+        },
+        {
+          "source": "valve_position",
+          "follower": "outlet_flow",
+          "intercept": -24.961859607971377,
+          "slope": 3.9990853286075243,
+          "sigma": 3.0135876278576705
+        }
+      ],
+      "c": 3.562675212570939,
+      "sha256": "5a3d97e0e05dbdf5d4e201dead6babb6e34310ee25b3639ba1551b1d1b782301"
+    },
+    "50": {
+      "training_rows_sha256": "9d9d0309e83b022f32116559f08603eeb6b3b33052848d9210bd6e54e230bada",
+      "pairs": [
+        {
+          "source": "pump_command",
+          "follower": "pump_flow",
+          "intercept": 10.747279635644446,
+          "slope": 2.7039254231234944,
+          "sigma": 3.0051940567492195
+        },
+        {
+          "source": "pump_command",
+          "follower": "pump_pressure",
+          "intercept": 1.8973359246627046,
+          "slope": 0.030034453736395586,
+          "sigma": 0.050184146964394896
+        },
+        {
+          "source": "valve_position",
+          "follower": "outlet_flow",
+          "intercept": -25.15842655169095,
+          "slope": 4.002081383788468,
+          "sigma": 2.985012917406068
+        }
+      ],
+      "c": 3.55077859486083,
+      "sha256": "c1b7497667d659fe90c3ebfa1a50898ff9481b848434b530d6d6570e093f3eee"
+    },
+    "51": {
+      "training_rows_sha256": "cfdba2c5b3cc3e89db700206878ce31c704214190e2c1fa596663fe8822a9f9c",
+      "pairs": [
+        {
+          "source": "pump_command",
+          "follower": "pump_flow",
+          "intercept": 10.73383775941062,
+          "slope": 2.703621851926306,
+          "sigma": 3.0082169302509367
+        },
+        {
+          "source": "pump_command",
+          "follower": "pump_pressure",
+          "intercept": 1.8980162784138557,
+          "slope": 0.03002576041791593,
+          "sigma": 0.050089293399415445
+        },
+        {
+          "source": "valve_position",
+          "follower": "outlet_flow",
+          "intercept": -25.029762689379595,
+          "slope": 4.000605473513678,
+          "sigma": 2.9955495092402713
+        }
+      ],
+      "c": 3.481667750113296,
+      "sha256": "ad3111e0d5312a41fb94e453d202b64df77cb6483334b925e00946485e34ca3e"
+    }
+  }
+}
