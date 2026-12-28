@@ -1,0 +1,95 @@
+{
+  "note": "Recorded facts of the BATADAL files (public benchmark, simulated data). Read by scripts/download_batadal.py and src/plantmon/evaluation/batadal.py, so no column name is in core code. No BATADAL file is committed.",
+  "spec": "docs/specs/m4.md, BATADAL design details 3, 4 and 6",
+  "base_url": "https://www.batadal.net/",
+  "downloads": {
+    "data/BATADAL_dataset03.csv": "8ca6cb851242254d2605b5a53ba3ba5009e2213a545d65396615f1ce0b426e1b",
+    "data/BATADAL_dataset04.csv": "4746beab2cfcdb5e68c7fa197a7522aecb70189d61dcc3eb1f870d2ce387068b",
+    "data/BATADAL_test_dataset.zip": "27e4a15eca583fca8bf133360866189f50af982899ad18b66dff70fb78d1a6fa",
+    "images/Attacks_TrainingDataset2.png": "18d21b6404e0384a8e7cb32389282e92c5cf67d9d7509491332a7dc3c4b7e1f3",
+    "images/Attacks_TestDataset.png": "63bd213694c034504ef9439f87e7c04f3bf1ec571d0fc0c80aa9f477859428ef"
+  },
+  "zip_member": {
+    "name": "BATADAL_test_dataset.csv",
+    "sha256": "184dfc1581df52193b2acb79164f7ce094f2bb00b1bc2e3c2e70050095065fa5"
+  },
+  "time_column": "DATETIME",
+  "label_column": "ATT_FLAG",
+  "sensors": [
+    "L_T1",
+    "L_T2",
+    "L_T3",
+    "L_T4",
+    "L_T5",
+    "L_T6",
+    "L_T7",
+    "F_PU1",
+    "S_PU1",
+    "F_PU2",
+    "S_PU2",
+    "F_PU3",
+    "S_PU3",
+    "F_PU4",
+    "S_PU4",
+    "F_PU5",
+    "S_PU5",
+    "F_PU6",
+    "S_PU6",
+    "F_PU7",
+    "S_PU7",
+    "F_PU8",
+    "S_PU8",
+    "F_PU9",
+    "S_PU9",
+    "F_PU10",
+    "S_PU10",
+    "F_PU11",
+    "S_PU11",
+    "F_V2",
+    "S_V2",
+    "P_J280",
+    "P_J269",
+    "P_J300",
+    "P_J256",
+    "P_J289",
+    "P_J415",
+    "P_J302",
+    "P_J306",
+    "P_J307",
+    "P_J317",
+    "P_J14",
+    "P_J422"
+  ],
+  "constant_columns": [
+    "S_PU1",
+    "F_PU3",
+    "S_PU3",
+    "F_PU5",
+    "S_PU5",
+    "F_PU9",
+    "S_PU9"
+  ],
+  "files": {
+    "dataset03": {
+      "file": "BATADAL_dataset03.csv",
+      "rows": 8761,
+      "first": "06/01/14 00",
+      "last": "06/01/15 00",
+      "list": null
+    },
+    "dataset04": {
+      "file": "BATADAL_dataset04.csv",
+      "rows": 4177,
+      "first": "04/07/16 00",
+      "last": "25/12/16 00",
+      "list": "docs/benchmarks/batadal-attacks-04.csv"
+    },
+    "test": {
+      "file": "BATADAL_test_dataset.csv",
+      "rows": 2089,
+      "first": "04/01/17 00",
+      "last": "01/04/17 00",
+      "list": "docs/benchmarks/batadal-attacks-test.csv"
+    }
+  }
+}

@@ -8,3 +8,6 @@ docs/results/*.csv text eol=lf
 # do not show as whole-file changes and hashes over source bytes stay stable.
 *.py text eol=lf
 *.md text eol=lf
+# Benchmark lists and manifests and the test container files stay LF as well (round 009b).
+docs/benchmarks/* text eol=lf
+docker/** text eol=lf
