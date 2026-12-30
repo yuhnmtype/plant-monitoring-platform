@@ -31,6 +31,7 @@ Project: plant-monitoring-platform. A generic plant monitoring platform built an
 - Before implementing a new idea, ask open questions with a few options, the reason for each and a recommended one.
 - No new features after M6.
 - Each milestone has "must" and "if time" items written in its spec before it starts. A slipped milestone shrinks the next one; nothing is dropped silently.
+- Handoff: after each STOP, do not stop for good. Check `.claude/handoff/next.md` about every 5 minutes; when its first line is `status: ready`, continue with it. Commits still need Huy's standalone "xong"; never push.
 
 ## Commands (Windows PowerShell, from the repo root)
 - Install: `python -m venv .venv`, then `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"`
