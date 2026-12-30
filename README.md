@@ -12,7 +12,7 @@ A generic monitoring platform for industrial plants, built and evaluated entirel
 | M1 | Seeded simulator (simulated data), incident schedule with validator, PostgreSQL store, one-command demo; evaluation criteria frozen by the tag `eval-criteria-v1` | Done |
 | M2 | Schema, indexes, data-quality checks, profile 2 | Done |
 | M3 | Statistical detection and frozen evaluation | Done |
-| M4 | ML method and public-benchmark evaluation | Not started |
+| M4 | ML method and public-benchmark evaluation | Done |
 | M5 | Dashboard, alerts, monthly KPI report | Not started |
 | M6 | Audit logging, detection rules, threat model | Not started |
 | M7 | Docker and CI | Not started |
@@ -102,6 +102,48 @@ All 29 frozen configurations. S1 (B1 without the flatness chart) and S2 (B1 with
 - **Deviation from the plan.** Threshold selection stops at the first budget crossing. This rule was added before any validation score was computed, because the original one could select a threshold that alerts nearly all the time ([deviations](docs/deviations.md)).
 - **Next.** A labelled v2 with a cap on the quiet alert share, checked on new seeds from 47 up, is planned for the start of M4. The results above stay as they are.
 
+### M4
+
+**All data is simulated.** M4 added L1, an autoencoder (a small neural network that rebuilds the readings and alerts when the rebuilding error is large), and B1 v2, which is B1 with the selection rule v2 (a cap on the quiet alert share). Both were compared with B1 and R0 on new seeds 47-51 and on BATADAL, a public benchmark of simulated data. M4 also tested D1, a rule that calls each detected incident a fault or an attack. Thresholds and rules were chosen on validation data only and frozen by the tags `m4-thresholds-frozen`, `m4-d1-frozen` and `m4-batadal-frozen`. Each test split was then evaluated once, on 2026-12-30. Every scored run ran in the `docker/test` container ([deviations](docs/deviations.md), 2026-12-27). Sources: [simulator test](docs/results/m4-test.md), [BATADAL test](docs/results/m4-batadal-test.md), [simulator validation](docs/results/m4-validation.md), [BATADAL selection](docs/results/m4-batadal-validation.md), [D1 before the test](docs/results/m4-d1-pretest.md).
+
+Simulator, seed 47, budget of 1 false alarm per day:
+
+| System | Detected | False alarms per day | Quiet alert share |
+|---|---|---|---|
+| R0, nominal ranges | 0 of 35 | 0.000 | 0.0000 |
+| B1 v2, control chart | 31 of 35 | 0.099 | 0.0265 |
+| L1 v2, autoencoder | 32 of 35 | 1.209 | 0.0549 |
+
+- L1 v2 against B1 v2: 1 incident won, 0 lost, recall difference 0.029 [0.000, 0.086]: "no evidence of a difference".
+- L1 v2 against R0: recall difference 0.914 [0.800, 1.000], but "trade-off", because L1 v2 had 1.209 false alarms per day, above the budget and above R0.
+- B1 v2 against R0: recall difference 0.886 [0.771, 0.971]: "beats".
+- L1 may be called an improvement only if it beats both B1 v2 and R0. It does not.
+- Repeat seeds 48-51 at budget 1, mean (sd): B1 v2 recall 0.914 (0.047), 0.299 (0.343) false alarms per day; L1 v2 recall 0.943 (0.040), 0.508 (0.473) false alarms per day; R0 recall 0.000. B1 under the M3 rule and B1 v2 gave the same result on every test entry.
+
+**D1, fault or attack.** On the incidents that B1 v2 detected at budget 1, pooled over seeds 47-51 (159 incidents), D1 was right for 0.805 [0.742, 0.862], against 0.528 for always guessing the more common type. The claim fixed in advance (lower end above that baseline) holds. Limits: the same author wrote the simulator and D1. `manipulated_readings` was called a fault in 25 of 25 detected incidents; the spec predicted this before any measurement, because by construction such an attack breaks a relation between sensors as a fault does.
+
+BATADAL test file (7 attacks, budget 1):
+
+| System | Detected | False alarms per day |
+|---|---|---|
+| R0, substitute ranges | 7 of 7 | 0.781 |
+| B1 v2 | 2 of 7 | 0.000 |
+| L1 v2 | 6 of 7 | 0.034 |
+
+- L1 v2 against B1 v2: 4 won, 0 lost, 0.571 [0.143, 0.857]: "beats". L1 v2 against R0: 0 won, 1 lost: "no evidence of a difference". R0 against B1 v2: "beats". So L1 is not an improvement here either.
+- B1 v2 found 7 of 7 attacks on dataset 04, where its threshold was chosen, but 2 of 7 on the test file. Likely cause (INFERRED, checked against the sweep file, not tested): every budget reached 7 of 7, so the tie-break "larger threshold first" chose the largest threshold that still found all 7, and that edge did not carry over.
+
+### Negative results and limits (M4)
+
+- **L1 is not an improvement.** On the simulator it shows no evidence of a difference from B1 v2 and a trade-off against R0; on BATADAL it beats B1 v2 but not R0.
+- **L1 exceeded the false-alarm budget on test.** 1.209 per day on seed 47 and 1.088 on seed 48, at a budget of 1.
+- **B1 v2 dropped on BATADAL** from 7 of 7 on dataset 04 to 2 of 7 on the test file.
+- **R0 is not a stable baseline.** It found 0 of 35 on every simulator seed but 7 of 7 on BATADAL, with 0.781 false alarms per day.
+- **stuck_sensor is still the weakest class.** B1 v2 found 17 of 25 over seeds 47-51 (it was also missed in M3).
+- **One simulator, one author.** The incidents, the detectors and D1 come from the same person, who knew the M3 results.
+- **One benchmark dataset, 7 attacks, no repeat seeds.** The intervals are wide (B1 v2 recall on BATADAL 0.286 [0.000, 0.714]). The BATADAL attack lists and the check against them come from the same benchmark authors.
+- **Next.** A labelled v2 would test a tie-break that does not choose the largest threshold when recall saturates, and better handling of pumps with few running hours, on fresh data. The results above stay as they are.
+
 ## Known limitations
 
 - All data is simulated, and the simulator and the detectors are written by the same author.
@@ -109,7 +151,7 @@ All 29 frozen configurations. S1 (B1 without the flatness chart) and S2 (B1 with
 - The validation and test splits hold 35 incidents each, so the confidence intervals are wide.
 - Incidents weaker than 3 sigma_s (the standard deviation of a sensor after its daily profile is removed) are not evaluated, so nothing is claimed about them.
 - B1 looks at each sensor on its own and does not use relations between sensors.
-- Telling faults from attacks is not evaluated. Whether to add it is decided at the start of M4.
+- Telling faults from attacks is evaluated only by D1 on the simulator: 0.805 [0.742, 0.862] against a baseline of 0.528, with a rule written by the author of the simulator, which called all 25 detected `manipulated_readings` attacks a fault.
 - Profile 2 does not test whether the incident injection code is generic.
 
 The [M3 spec](docs/specs/m3.md) has the full list of known limits.
