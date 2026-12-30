@@ -11,3 +11,10 @@ docs/results/*.csv text eol=lf
 # Benchmark lists and manifests and the test container files stay LF as well (round 009b).
 docs/benchmarks/* text eol=lf
 docker/** text eol=lf
+# Remaining text files without a rule stay LF too (round 011).
+.gitattributes    text eol=lf
+.gitignore        text eol=lf
+.env.example      text eol=lf
+LICENSE           text eol=lf
+*.toml            text eol=lf
+profiles/**/*.txt text eol=lf
