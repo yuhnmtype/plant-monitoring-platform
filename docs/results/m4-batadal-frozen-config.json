@@ -1,0 +1,266 @@
+{
+  "simulated": true,
+  "benchmark": "BATADAL",
+  "spec": "docs/specs/m4.md, BATADAL",
+  "record": "docs/benchmarks/batadal-files.json",
+  "record_sha256": "0c635f3d1fb2b809fac5d19faae0a61bb5de4ed062abfbad2c74a0e921f55990",
+  "attack_list": "docs/benchmarks/batadal-attacks-04.csv",
+  "attack_list_sha256": "65d08d07a602bc6d7fa74b17545f605fdb41cef514855fb95f1a820a1a7a95f4",
+  "numpy": "2.5.4",
+  "scikit-learn": "1.10.0",
+  "threadpoolctl": "3.8.0",
+  "base_commit": "2525c0be68748a27989ddf368c58a81f6369bb59",
+  "working_tree_dirty": true,
+  "fit_file": "dataset03",
+  "selection_file": "dataset04",
+  "dropped_for_b1_l1": [
+    "S_PU1",
+    "F_PU3",
+    "S_PU3",
+    "F_PU5",
+    "S_PU5",
+    "F_PU9",
+    "S_PU9"
+  ],
+  "n_columns": {
+    "R0": 43,
+    "B1": 36,
+    "L1": 36
+  },
+  "r0_ranges": "minimum and maximum of dataset 03 per column (substitute)",
+  "interval": "[start, end + 1 h), the end hour is included in the list",
+  "duration_days": 174.04166666666666,
+  "quiet_hours": 3685,
+  "selection_rule": "v2: first_budget_crossing, quiet_share <= v2_base_share + tail(W)",
+  "v2_base_share": 0.05,
+  "caps": {
+    "8": 0.06519674355495252,
+    "24": 0.09559023066485753
+  },
+  "b1": {
+    "flatness": true,
+    "window_hours": [
+      8,
+      24
+    ]
+  },
+  "l1": {
+    "random_state": 0,
+    "max_epochs": 200,
+    "patience": 10,
+    "stopping_tail_days": 28,
+    "hidden_units": 64,
+    "fits": {
+      "BL1-a": {
+        "window_hours": 8,
+        "ratio": "1/8",
+        "epochs": 200,
+        "best_epoch": 193,
+        "weights_sha256": "d99b249a6b124f5fed9ae153014e24c93cb1ba1cc8c0efaf5129119b7d18700d"
+      },
+      "BL1-b": {
+        "window_hours": 8,
+        "ratio": "1/2",
+        "epochs": 200,
+        "best_epoch": 195,
+        "weights_sha256": "88af46c38b394962354402f1350dabc0176d6ed4bffa1cba9367d6779f8cdea3"
+      },
+      "BL1-c": {
+        "window_hours": 24,
+        "ratio": "1/8",
+        "epochs": 118,
+        "best_epoch": 108,
+        "weights_sha256": "a3060f79c4a1d8c0b7dd1f9efb8c2b8ec6fb5d465b4e47032c194fa23f0b168d"
+      },
+      "BL1-d": {
+        "window_hours": 24,
+        "ratio": "1/2",
+        "epochs": 95,
+        "best_epoch": 85,
+        "weights_sha256": "108dde1fa07762d226504bd0a018d33ec1fddaff0163943f549901de350e9b6d"
+      }
+    }
+  },
+  "entries": [
+    {
+      "system": "R0",
+      "rule": null,
+      "budget": null,
+      "flatness": null,
+      "window_hours": null,
+      "l1_config": null,
+      "threshold": null,
+      "cap": null,
+      "weights_sha256": null,
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 153,
+        "false_alarms_per_day": 0.8790998324156093,
+        "n_multi_match": 0,
+        "quiet_share": 0.18670284938941656
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "B1",
+      "rule": "v2",
+      "budget": 0.25,
+      "flatness": true,
+      "window_hours": 24,
+      "l1_config": null,
+      "threshold": 13.029521328808327,
+      "cap": 0.09559023066485753,
+      "weights_sha256": null,
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "n_multi_match": 0,
+        "quiet_share": 0.02360922659430122
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "B1",
+      "rule": "v2",
+      "budget": 0.5,
+      "flatness": true,
+      "window_hours": 24,
+      "l1_config": null,
+      "threshold": 13.029521328808327,
+      "cap": 0.09559023066485753,
+      "weights_sha256": null,
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "n_multi_match": 0,
+        "quiet_share": 0.02360922659430122
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "B1",
+      "rule": "v2",
+      "budget": 1.0,
+      "flatness": true,
+      "window_hours": 24,
+      "l1_config": null,
+      "threshold": 13.029521328808327,
+      "cap": 0.09559023066485753,
+      "weights_sha256": null,
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "n_multi_match": 0,
+        "quiet_share": 0.02360922659430122
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "B1",
+      "rule": "v2",
+      "budget": 2.0,
+      "flatness": true,
+      "window_hours": 24,
+      "l1_config": null,
+      "threshold": 13.029521328808327,
+      "cap": 0.09559023066485753,
+      "weights_sha256": null,
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 0,
+        "false_alarms_per_day": 0.0,
+        "n_multi_match": 0,
+        "quiet_share": 0.02360922659430122
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "L1",
+      "rule": "v2",
+      "budget": 0.25,
+      "flatness": null,
+      "window_hours": 8,
+      "l1_config": "BL1-a",
+      "threshold": 93.2817488732078,
+      "cap": 0.06519674355495252,
+      "weights_sha256": "d99b249a6b124f5fed9ae153014e24c93cb1ba1cc8c0efaf5129119b7d18700d",
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 3,
+        "false_alarms_per_day": 0.01723725161599234,
+        "n_multi_match": 0,
+        "quiet_share": 0.00976933514246947
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "L1",
+      "rule": "v2",
+      "budget": 0.5,
+      "flatness": null,
+      "window_hours": 8,
+      "l1_config": "BL1-a",
+      "threshold": 93.2817488732078,
+      "cap": 0.06519674355495252,
+      "weights_sha256": "d99b249a6b124f5fed9ae153014e24c93cb1ba1cc8c0efaf5129119b7d18700d",
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 3,
+        "false_alarms_per_day": 0.01723725161599234,
+        "n_multi_match": 0,
+        "quiet_share": 0.00976933514246947
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "L1",
+      "rule": "v2",
+      "budget": 1.0,
+      "flatness": null,
+      "window_hours": 8,
+      "l1_config": "BL1-a",
+      "threshold": 93.2817488732078,
+      "cap": 0.06519674355495252,
+      "weights_sha256": "d99b249a6b124f5fed9ae153014e24c93cb1ba1cc8c0efaf5129119b7d18700d",
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 3,
+        "false_alarms_per_day": 0.01723725161599234,
+        "n_multi_match": 0,
+        "quiet_share": 0.00976933514246947
+      },
+      "evaluate_on_test": true
+    },
+    {
+      "system": "L1",
+      "rule": "v2",
+      "budget": 2.0,
+      "flatness": null,
+      "window_hours": 8,
+      "l1_config": "BL1-a",
+      "threshold": 93.2817488732078,
+      "cap": 0.06519674355495252,
+      "weights_sha256": "d99b249a6b124f5fed9ae153014e24c93cb1ba1cc8c0efaf5129119b7d18700d",
+      "selection": {
+        "n_attacks": 7,
+        "n_detected": 7,
+        "n_false_alarms": 3,
+        "false_alarms_per_day": 0.01723725161599234,
+        "n_multi_match": 0,
+        "quiet_share": 0.00976933514246947
+      },
+      "evaluate_on_test": true
+    }
+  ]
+}
