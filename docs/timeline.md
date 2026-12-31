@@ -13,14 +13,16 @@ Status: DRAFT. Written on 2026-11-07. Weekend milestones; the author works 1-4 h
 | M3b | After the exams, 16-20 Dec (slip against the old row "M3, 28-29 Nov"; slices 3b and 3c used 19-20 Dec) | Evaluation code, detectors R0 and B1, validation sweep, one frozen test run on simulated data, tag `m3-done` |
 | Exams | 1-15 Dec | Project frozen: small commits at most, no milestone counted |
 | Optional | 16-18 Dec | Weekdays after exams: used by M3b (see the M3b row), so no longer extra time for M4 |
-| M4 | 21-24 Dec, 26-27 Dec and 28-31 Dec | ML method and public-benchmark evaluation, full size (`docs/specs/m4.md`) |
-| M5 | 2-3 Jan 2027 | Dashboard, alerts, monthly KPI report |
-| M6 | 9-10 Jan | Audit logging, detection rules, threat model |
-| M7 | 16-17 Jan | Docker and CI |
-| M8 | 23-24 Jan | Azure, demo, one-page summary, tag v1.0 |
-| Buffer | 25-31 Jan | Hard stop on 31 Jan |
+| M4 | 21-24 Dec, 26-27 Dec and 28-30 Dec (finished 30 Dec, one day early; tag `m4-done`) | ML method and public-benchmark evaluation, full size (`docs/specs/m4.md`) |
+| M5 | Started 31 Dec 2026, rolling (no fixed end date) | Dashboard, alerts, monthly KPI report (`docs/specs/m5.md`) |
+| M6 | After M5, rolling | Audit logging, detection rules, threat model |
+| M7 | After M6, rolling | Docker and CI |
+| M8 | After M7, rolling | Azure, demo, one-page summary, tag v1.0 |
+| Hard stop | 31 Jan 2027 | Unchanged |
 
 M4 keeps its full size instead of being shrunk (Huy, 2026-12-21). M3b used its first weekend, 19-20 Dec, so M4 starts on 21 Dec and takes the optional weekdays 28-31 Dec. The cost is that no optional days are left between M4 and M5: a slip of M4 now shrinks M5. The buffer stays one week.
+
+From M5 on, the schedule is rolling (Huy, 2026-12-31): M5 started on 31 Dec, the day after M4 finished, and the later milestones follow in order without fixed dates. The hard stop on 31 Jan 2027 is unchanged, and a milestone that slips still shrinks the next one.
 
 ## Rules
 
@@ -96,7 +98,11 @@ The M3 must and if-time items are in `docs/specs/m3.md`.
 
 Must and if-time items are in `docs/specs/m4.md`. The fault-versus-attack diagnosis (D1) is an if-time item with the deadline 31 Dec.
 
-## M6 (9-10 Jan)
+## M5 (from 31 Dec, rolling)
+
+Must and if-time items are in `docs/specs/m5.md`.
+
+## M6 (after M5)
 
 Carried over from M0:
 - One-page threat-model outline, which grows into the short threat model.
